@@ -185,20 +185,22 @@ def build_slide(slide, idx, total, cfg):
 
         elif kind == 'delta':
             # A → B 한 줄. 이 콘텐츠 유형에서 가장 자주 쓰이는 형태다.
-            f_big, f_unit = num(block.get('size', 120)), kr(46)
+            size = block.get('size', 120)
+            k = size / 120  # 화살표·단위 위치는 기본 크기 120 기준이라 숫자 크기에 맞춰 줄인다
+            f_big, f_unit = num(size), kr(round(46 * k))
             x = MARGIN
             d.text((x, y), block['from'], font=f_big, fill=color('dim'))
             x += d.textlength(block['from'], font=f_big) + 14
             if block.get('from_unit'):
-                d.text((x, y + 66), block['from_unit'], font=f_unit, fill=color('dim'))
+                d.text((x, y + 66 * k), block['from_unit'], font=f_unit, fill=color('dim'))
                 x += d.textlength(block['from_unit'], font=f_unit) + 24
-            d.text((x, y + 50), '→', font=kr(72, 'medium'), fill=color(block.get('color', 'accent')))
-            x += 110
+            d.text((x, y + 50 * k), '→', font=kr(round(72 * k), 'medium'), fill=color(block.get('color', 'accent')))
+            x += 110 * k
             col = color(block.get('color', 'accent'))
             d.text((x, y), block['to'], font=f_big, fill=col)
             x += d.textlength(block['to'], font=f_big) + 14
             if block.get('to_unit'):
-                d.text((x, y + 66), block['to_unit'], font=f_unit, fill=col)
+                d.text((x, y + 66 * k), block['to_unit'], font=f_unit, fill=col)
             y += int(f_big.size * 1.6)
 
         elif kind == 'rows':
