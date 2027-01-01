@@ -330,3 +330,29 @@ test("P18: 디딤돌 미혼 단독세대주 — 30세 이상 3억·1.5억(생애
   assert.equal(computeBudget({ ...s, solo: "under30" }, J27).didimOK, false);
   assert.equal(computeBudget({ ...s, solo: "under30", newlywed: true }, J27).didimOK, true, "신혼이면 단독세대주 요건을 보지 않는다");
 });
+
+test("P19: 디딤돌 집값 상한을 넘는 6억 이하 주택은 보금자리론으로 계산", () => {
+  const d: BudgetInput = { ...rich, firstTime: false, netWorth: 2 * EOK, seed: 3 * EOK, gross: 6000 * MAN, net: 5200 * MAN, living: 100 * MAN, priceReg: 5.5 * EOK, priceNon: 6 * EOK + 1 };
+  const r = computeBudget(d, J27);
+  assert.equal(r.loanType, "didim");
+  assert.equal(r.s8.reg.appliedType, "bogeum");
+  assert.equal(r.s8.reg.ltvUsed, 0.7);
+  assert.equal(r.s8.non.appliedType, "general", "6억 초과는 일반 주담대");
+  assert.equal(computeBudget({ ...d, priceReg: 5 * EOK }, J27).s8.reg.appliedType, "didim");
+  assert.equal(computeBudget(d, RULESETS["2026-11"]).s8.reg.appliedType, "general", "이전 룰셋은 그대로");
+});
+
+test("P20: 디딤돌·신생아특례 생애최초는 지방 비규제지역만 LTV 80%", () => {
+  const d: BudgetInput = { ...rich, isMetro: false, netWorth: 1 * EOK, seed: 0.7 * EOK, gross: 6000 * MAN, net: 5200 * MAN, living: 100 * MAN, priceReg: 3 * EOK, priceNon: 3 * EOK, costRate: 0 };
+  const r = computeBudget(d, J27);
+  assert.equal(r.loanType, "didim");
+  assert.equal(r.s8.non.ltvUsed, 0.8);
+  assert.equal(Math.round(r.s8.non.loan), 240_000_000);
+  assert.equal(r.s5.non.parts?.e, 0, "보금자리 추가분은 합계 70%를 넘지 않는다");
+  assert.equal(r.s8.reg.ltvUsed, 0.7);
+  assert.equal(computeBudget({ ...d, isMetro: true }, J27).s8.non.ltvUsed, 0.7);
+  assert.equal(computeBudget({ ...d, firstTime: false }, J27).s8.non.ltvUsed, 0.7);
+  const nb = computeBudget({ ...d, children: 1, bornAfter23: true }, J27);
+  assert.equal(nb.loanType, "newborn");
+  assert.equal(nb.s8.non.ltvUsed, 0.8);
+});

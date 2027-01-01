@@ -168,7 +168,7 @@ function render(): void {
         ? " 기존 집을 팔지 않는 1주택자는 규제지역·수도권 내 추가 구입 주담대가 금지(LTV 0%)됩니다. 6개월 안에 파는 조건이면 보유주택수를 0으로 넣으세요."
         : "";
   el("step5Note").textContent =
-    "현행: 일반 주담대는 규제지역 LTV 40%(생애최초 70%, 지방 비규제 생애최초 80%), 수도권 주담대 최대 6억 한도가 적용됩니다. 디딤돌·신생아특례는 LTV 70%가 유지되고, 보금자리론은 규제지역에서 60%(생애최초·연소득 7천만원 이하는 70%)입니다. 디딤돌·신생아특례 생애최초 LTV는 본래 80%이나 수도권·규제지역 소재 주택은 70%가 적용되며, 본 계산기는 수도권 전제로 70%를 사용합니다." +
+    "현행: 일반 주담대는 규제지역 LTV 40%(생애최초 70%, 지방 비규제 생애최초 80%), 수도권 주담대 최대 6억 한도가 적용됩니다. 디딤돌·신생아특례는 LTV 70%가 유지되고, 보금자리론은 규제지역에서 60%(생애최초·연소득 7천만원 이하는 70%)입니다. 디딤돌·신생아특례 생애최초 LTV는 지방 비규제지역이면 80%, 수도권·규제지역이면 70%입니다(디딤돌에 더하는 보금자리 추가분은 합계 70%까지)." +
     multiWarn;
 
   // 6단계
@@ -209,7 +209,7 @@ function render(): void {
     <thead><tr><th>지역</th><th>매매가</th><th>부대비용<br>(추정)</th><th>가용 종잣돈<br>(종잣돈−부대비용)</th><th>적용 대출</th><th>LTV</th><th>최종 대출가능액</th><th>최종 예산<br>(가용 종잣돈+대출)</th><th>판정</th></tr></thead>
     <tbody>${s8row("reg")}${s8row("non")}</tbody>`;
   el("step8Note").textContent =
-    "매매가가 정책대출 한도 이내면 정책대출을, 초과하면 일반대출(주담대 한도: 15억 이하 6억 / 25억 이하 4억 / 25억 초과 2억)을 적용합니다. 일반대출 전환 시 보수적 감당액도 120배 기준으로 재계산합니다. " +
+    "매매가가 정책대출 한도 이내면 정책대출을, 디딤돌 한도를 넘는 6억원 이하 주택이면 보금자리론을, 그 밖에는 일반대출(주담대 한도: 15억 이하 6억 / 25억 이하 4억 / 25억 초과 2억)을 적용합니다. 일반대출 전환 시 보수적 감당액도 120배 기준으로 재계산합니다. " +
     "부대비용은 취득세·중개보수·법무사·이사·기본 인테리어 등을 매매가 대비 비율로 추정한 값이며, 생애최초는 취득세 감면(12억원 이하 주택, 한도 200만원, 40세 미만 300만원)을 반영합니다.";
 
   // DSR
@@ -256,9 +256,15 @@ function render(): void {
   // 대출 한도는 네 기준(소득·상품 한도·LTV·매매가 상한) 중 가장 작은 값으로 정해진다 → 어떤 기준이 막았는지 보여준다
   const limitsOf = (k: RegionKey): { label: string; value: number }[] => {
     const s = res.s6[k];
+    // 보금자리 추가분이 보금자리론 LTV(70%)에서 막히면 실제 합계를 상품 한도로 보여 준다
+    const extraCut =
+      s.parts !== null &&
+      s.parts.d >= res.didimLimit &&
+      s.amt < s.ltvCap - 1 &&
+      s.parts.e < Math.min(res.bogeumExtra, res.conservative - res.didimLimit) - 1;
     const productCap =
       res.loanType === "newborn" ? R.newbornLimit
-      : res.loanType === "didim" ? res.didimLimit + res.bogeumExtra
+      : res.loanType === "didim" ? (extraCut ? s.amt : res.didimLimit + res.bogeumExtra)
       : res.loanType === "bogeum" ? res.bogeumStandalone
       : R.capByPrice && (k === "reg" || isChecked("isMetro")) ? 6 * EOK
       : Infinity;
