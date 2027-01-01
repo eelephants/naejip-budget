@@ -200,7 +200,7 @@ function Page() {
           value={f.costRate}
           onChange={set("costRate")}
           unit="%"
-          note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원, 40세 미만 300만원) 자동 반영"
+          note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(12억원 이하 주택, 한도 200만원, 40세 미만 300만원) 자동 반영"
         />
         <View style={s.totals}>
           {REGIONS.map((k) => (

@@ -239,3 +239,16 @@ test("P11: 2027-01 순자산 5.39억 경계와 40세 미만 생애최초 취득�
   assert.equal(cost({ ...base, under40: true, firstTime: false }, R), 900 * MAN, "생애최초가 아니면 감면 없음");
   assert.equal(cost({ ...base, under40: true }, RULESETS["2026-11"]), 700 * MAN, "이전 룰셋은 200만원 한도");
 });
+
+test("P12: 생애최초 취득세 감면은 12억원 이하 주택에만 적용", () => {
+  const input: BudgetInput = {
+    seed: 10 * EOK, gross: 1.5 * EOK, net: 1.2 * EOK, netWorth: 10 * EOK, houses: 0,
+    firstTime: true, under40: true, newlywed: false, children: 0, bornAfter23: false,
+    living: 200 * MAN, loanRate: 4, loanYears: 30, isMetro: true,
+    priceReg: 12 * EOK, priceNon: 12 * EOK + MAN, costRate: 2,
+    dsrRate: 4.5, dsrYears: 30, creditRate: 6, useStress: true, existingDebtMonthly: 0,
+  };
+  const r = computeBudget(input, RULESETS["2027-01"]);
+  assert.equal(r.s8.reg.cost, 2100 * MAN, "12억원 정확히는 감면 적용");
+  assert.equal(r.s8.non.cost, ((12 * EOK + MAN) * 2) / 100, "12억원 초과는 감면 없음");
+});

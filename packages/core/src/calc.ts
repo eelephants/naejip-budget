@@ -6,6 +6,9 @@
 import { EOK } from "./rulesets.ts";
 import type { RegionKey, Ruleset } from "./rulesets.ts";
 
+/** 생애최초 취득세 감면 대상 주택의 취득 당시 가액 상한 (지방세특례제한법 제36조의3) */
+export const FIRST_TIME_TAX_PRICE_MAX = 12 * EOK;
+
 export type LoanType = "newborn" | "didim" | "bogeum" | "general";
 
 /** 금액은 모두 원 단위, 이율은 % 단위 */
@@ -296,7 +299,7 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
   function sideCost(price: number): number {
     if (price <= 0) return 0;
     let cost = (price * input.costRate) / 100;
-    if (input.firstTime) cost -= Math.min(input.under40 ? R.firstTimeTaxCut.under40 : R.firstTimeTaxCut.base, cost); // 생애최초 취득세 감면
+    if (input.firstTime && price <= FIRST_TIME_TAX_PRICE_MAX) cost -= Math.min(input.under40 ? R.firstTimeTaxCut.under40 : R.firstTimeTaxCut.base, cost); // 생애최초 취득세 감면
     return Math.max(cost, 0);
   }
 
