@@ -270,12 +270,17 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
   /** 보금자리론 LTV — 규제지역은 생애최초·실수요자가 아니면 차감 */
   const bogeumLtvOf = (region: RegionKey): number =>
     region === "reg" && !input.firstTime && gross > R.bogeum.exemptIncome ? R.bogeum.regLtv : R.policyLtv[region];
+  /** 디딤돌·신생아특례 LTV — 생애최초는 지방 비규제지역만 우대 */
+  const fundLtvOf = (region: RegionKey): number =>
+    input.firstTime && region === "non" && !isMetro && R.policyFirstTimeLocalLtv !== null
+      ? R.policyFirstTimeLocalLtv
+      : R.policyLtv[region];
   const ltvRoom = (ltv: number): number => (ltv >= 1 ? Infinity : seed / (1 - ltv) - seed);
 
   /* ---- 5단계: 지역별 LTV ---- */
   function step5(region: RegionKey): Step5 {
     const ltv =
-      loanType === "general" ? generalLtvOf(region) : loanType === "bogeum" ? bogeumLtvOf(region) : R.policyLtv[region];
+      loanType === "general" ? generalLtvOf(region) : loanType === "bogeum" ? bogeumLtvOf(region) : fundLtvOf(region);
     const ltvCap = ltvRoom(ltv);
     let amt: number;
     let parts: Step5["parts"] = null;
@@ -347,8 +352,8 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
         loan = d + Math.max(Math.min(s5.parts.e, price * bogeumLtvOf(region) - d), 0);
       }
       appliedType = loanType;
-    } else if (didimSolo && didimOK && bogeumOK && price > priceCap && price <= 6 * EOK) {
-      // 단독세대주는 디딤돌 집값 상한이 3억이라, 6억까지는 보금자리론으로 이어진다
+    } else if (R.bogeumAbovePriceCap && loanType === "didim" && bogeumOK && price > priceCap && price <= 6 * EOK) {
+      // 디딤돌 집값 상한(5억, 단독세대주 3억)을 넘어도 6억까지는 보금자리론으로 이어진다
       ltvUsed = bogeumLtvOf(region);
       loan = Math.min((conservative * 120) / 150, bogeumStandalone, price * ltvUsed);
       appliedType = "bogeum";

@@ -55,6 +55,10 @@ export interface Ruleset {
   };
   /** 디딤돌 미혼 단독세대주 요건 (만 30세 미만은 대상 제외). null이면 미구분 */
   didimSolo: { priceMax: number; base: number; first: number } | null;
+  /** 디딤돌·신생아특례 생애최초의 지방 비규제지역 LTV. null이면 policyLtv와 구분하지 않음 */
+  policyFirstTimeLocalLtv: number | null;
+  /** 디딤돌 집값 상한을 넘어도 6억 이하이고 자격이 되면 일반 주담대 대신 보금자리론으로 계산하는지 */
+  bogeumAbovePriceCap: boolean;
   /** 의무 적용 여부 (해제는 미적용 시와의 비교용) */
   stressForced: boolean;
 }
@@ -91,6 +95,8 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     newbornEachMax: null,
     bogeum: BOGEUM_BEFORE,
     didimSolo: null,
+    policyFirstTimeLocalLtv: null,
+    bogeumAbovePriceCap: false,
     stressForced: false,
   },
 
@@ -116,6 +122,8 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     newbornEachMax: null,
     bogeum: BOGEUM_BEFORE,
     didimSolo: null,
+    policyFirstTimeLocalLtv: null,
+    bogeumAbovePriceCap: false,
     stressForced: true,
   },
 
@@ -144,6 +152,8 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     newbornEachMax: null,
     bogeum: BOGEUM_BEFORE,
     didimSolo: null,
+    policyFirstTimeLocalLtv: null,
+    bogeumAbovePriceCap: false,
     stressForced: true,
   },
 
@@ -175,6 +185,8 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     newbornEachMax: null,
     bogeum: BOGEUM_BEFORE,
     didimSolo: null,
+    policyFirstTimeLocalLtv: null,
+    bogeumAbovePriceCap: false,
     stressForced: true,
   },
 
@@ -217,6 +229,8 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
       regLtv: 0.6,
       exemptIncome: 0.7 * EOK,
     },
+    policyFirstTimeLocalLtv: 0.8,
+    bogeumAbovePriceCap: true,
     didimSolo: { priceMax: 3 * EOK, base: 1.5 * EOK, first: 2 * EOK },
     stressForced: true,
   },
