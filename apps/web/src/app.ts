@@ -47,6 +47,7 @@ function collectInput(): BudgetInput {
     netWorth: money("netWorth"),
     houses: numOf("houses"),
     firstTime: isY("firstTime"),
+    under40: isY("under40"),
     newlywed: isY("newlywed"),
     children: numOf("children"),
     bornAfter23: isY("bornAfter23"),
@@ -204,7 +205,7 @@ function render(): void {
     <tbody>${s8row("reg")}${s8row("non")}</tbody>`;
   el("step8Note").textContent =
     "매매가가 정책대출 한도 이내면 정책대출을, 초과하면 일반대출(주담대 한도: 15억 이하 6억 / 25억 이하 4억 / 25억 초과 2억)을 적용합니다. 일반대출 전환 시 보수적 감당액도 120배 기준으로 재계산합니다. " +
-    "부대비용은 취득세·중개보수·법무사·이사·기본 인테리어 등을 매매가 대비 비율로 추정한 값이며, 생애최초는 취득세 감면(한도 200만원)을 반영합니다.";
+    "부대비용은 취득세·중개보수·법무사·이사·기본 인테리어 등을 매매가 대비 비율로 추정한 값이며, 생애최초는 취득세 감면(한도 200만원, 40세 미만 300만원)을 반영합니다.";
 
   // DSR
   const dsrRow = (k: RegionKey): string => {
@@ -348,7 +349,7 @@ function fillExample(): void {
 /* ---------- URL 공유 ---------- */
 const SHARE_FIELDS = [
   "seedSelf","seedSpouse","grossSelf","grossSpouse","netSelf","netSpouse","netWorth",
-  "houses","firstTime","newlywed","children","bornAfter23",
+  "houses","firstTime","under40","newlywed","children","bornAfter23",
   "livingCost","loanRate","loanYears","priceReg","priceNon","costRate",
   "dsrRate","dsrYears","creditRate","existingDebt",
 ] as const;

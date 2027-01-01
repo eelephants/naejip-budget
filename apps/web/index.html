@@ -53,7 +53,7 @@
 <div class="frame">
   <div class="title-row">
     <h1>내 연봉으로 살 수 있는 집값, 바로 계산해요</h1>
-    <p class="title-sub">종잣돈과 소득만 넣으면 신생아특례·디딤돌 자격, 대출 한도, 스트레스 DSR까지 계산해요. 2026년 11월 현행 규제 기준 · 무료 · 가입 없음</p>
+    <p class="title-sub">종잣돈과 소득만 넣으면 신생아특례·디딤돌 자격, 대출 한도, 스트레스 DSR까지 계산해요. 2027년 1월 현행 규제 기준 · 무료 · 가입 없음</p>
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="calc">계산기</button>
@@ -110,6 +110,10 @@
       </label>
       <label>생애최초 여부
         <select id="firstTime"><option value="Y">Y (생애최초)</option><option value="N" selected>N</option></select>
+      </label>
+      <label>매수인 40세 미만
+        <select id="under40"><option value="Y">Y (40세 미만)</option><option value="N" selected>N</option></select>
+        <small>집을 사는 날 기준. 생애최초 취득세 감면 한도에만 쓰여요</small>
       </label>
       <label>신혼부부 여부
         <select id="newlywed"><option value="Y">Y (신혼부부)</option><option value="N" selected>N</option></select>
@@ -198,7 +202,7 @@
       </label>
       <label>부대비용률 (매매가 대비 %)
         <input type="number" id="costRate" value="2.0" step="0.1" min="0" max="10">
-        <small>취득세·중개보수·법무사·이사·기본 인테리어 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원) 자동 반영</small>
+        <small>취득세·중개보수·법무사·이사·기본 인테리어 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원, 40세 미만 300만원) 자동 반영</small>
       </label>
     </div>
     <div class="table-scroll"><table id="step8Table"></table></div>
@@ -248,7 +252,7 @@
 <!-- ============ 현행 규제 탭 ============ -->
 <section id="tab-policy" class="tab-panel">
   <section class="card">
-    <h2>현행 대출 규제 정리 <small>(2026년 11월 기준)</small></h2>
+    <h2>현행 대출 규제 정리 <small>(2027년 1월 기준)</small></h2>
     <h3>주택담보대출 최대 한도 (수도권·규제지역, '25.6.27 대책 + '25.10.15 대책)</h3>
     <div class="table-scroll">
       <table>
@@ -289,7 +293,8 @@
       <li><b>스트레스 DSR</b>: 주담대 가산금리 <b>수도권·규제지역 +3.0%p</b>('25.10.16~ 하한 상향), 지방 +1.5%p×적용비율 50%('27.6월 말까지 유지) · 신용대출은 잔액 <b>1억 초과 시</b> +1.5%p</li>
       <li><b>디딤돌·버팀목 결혼페널티 완화</b> ('26.10.19 신청분~): 신혼가구(혼인신고 7년 이내 또는 결혼 예정일이 접수일로부터 3개월 이내)는 기존 신혼 기준(디딤돌 부부합산 8.5천만원)을 넘어도 <b>신청인 1인 연소득 6천만원 이하</b>면 신청 가능 (신청인은 매매계약 매수인, 순자산·금리는 부부합산 기준)</li>
       <li><b>보금자리론 결혼페널티 완화</b> ('26.10.19 신청분~, 8·13 대책 후속): 신혼 맞벌이는 부부합산 기준을 넘어도 <b>부부 중 1인 연소득 7천만원 이하</b>면 이용 가능</li>
-      <li><b>기금대출 자산요건</b>: 디딤돌·신생아특례는 부부합산 순자산 약 5억 1,100만원 이하(2026년 기준, 매년 변동)</li>
+      <li><b>기금대출 자산요건</b>: 디딤돌·신생아특례는 부부합산 순자산 약 5억 3,900만원 이하('27.1.1 접수분부터, 매년 변동)</li>
+      <li><b>생애최초 취득세 감면</b>: 12억원 이하 주택, 한도 200만원 · 매수인이 <b>40세 미만이면 300만원</b> ('27.1.1 취득분부터)</li>
       <li><b>실거주 의무</b>: 수도권·규제지역 주담대 실행 시 6개월 내 전입 의무</li>
       <li><b>토지거래허가구역</b>: 구청 허가 필요 + <b>2년 실거주 의무</b> (전세 끼고 매수, 즉 갭투자 불가)</li>
       <li><b>소유권 이전 조건부 전세대출 금지</b> (갭투자 차단)</li>
@@ -303,7 +308,7 @@
 <!-- ============ 규제지역 탭 ============ -->
 <section id="tab-regions" class="tab-panel">
   <section class="card">
-    <h2>규제지역·토지거래허가구역 현황 <small>(2026년 11월 기준)</small></h2>
+    <h2>규제지역·토지거래허가구역 현황 <small>(2027년 1월 기준)</small></h2>
     <p class="hint">매수하려는 주택이 아래 지역에 있으면 계산기에서 <b>"규제지역"</b> 행을 보세요. 아래 지역은 투기과열지구·조정대상지역인 동시에 토지거래허가구역입니다.</p>
 
     <div id="regionGroups"></div>
@@ -326,7 +331,7 @@
     <ol>
       <li><b>1단계</b>부터 순서대로 입력하면 아래 결과가 실시간으로 다시 계산됩니다.</li>
       <li>금액 입력은 모두 <b>만원 단위</b>입니다. (예: 1억 9,000만원 → <code>19000</code>)</li>
-      <li>계산 기준은 <b>2026년 11월 현행 규제</b>('25.6.27 대책 + '25.10.15 대책 + '26.8.13 대책, 스트레스 DSR 3단계)입니다.</li>
+      <li>계산 기준은 <b>2027년 1월 현행 규제</b>('25.6.27 대책 + '25.10.15 대책 + '26.8.13 대책, 스트레스 DSR 3단계)입니다.</li>
       <li>계산 순서: 종잣돈·소득 확인 → 정책대출 자격 판정 → 소득 기준 감당가능 대출액 → 대출별 한도 → 지역별 LTV → 매매가 한도 → 최종 예산 → DSR 점검</li>
     </ol>
     <h3>더 알아보기</h3>
@@ -350,7 +355,7 @@
       <li><a href="calculator/dsr.html">DSR 계산기</a></li>
     </ul>
     <h3>면책 및 출처</h3>
-    <p class="note">본 계산기는 널리 알려진 주택 구입 예산 계산 방식(소득 기반 감당가능 대출액 → 정책대출 자격·한도 → LTV·매매가 한도 → DSR 점검)을 참고하여 독자적으로 구현하고, 2026년 10월 기준 규제를 반영한 <b>참고용 도구</b>입니다.
+    <p class="note">본 계산기는 널리 알려진 주택 구입 예산 계산 방식(소득 기반 감당가능 대출액 → 정책대출 자격·한도 → LTV·매매가 한도 → DSR 점검)을 참고하여 독자적으로 구현하고, 2027년 1월 기준 규제를 반영한 <b>참고용 도구</b>입니다.
     실제 대출 가능 여부·한도·금리는 개인 신용, 은행 심사, 규제 변경에 따라 달라지므로 반드시 금융기관과 <a href="https://nhuf.molit.go.kr" target="_blank" rel="noopener">주택도시기금포털</a>에서 확인하세요. 투자 및 대출에 대한 판단과 책임은 본인에게 있습니다.</p>
   </section>
 </section>
@@ -359,7 +364,7 @@
 
 <footer class="site-footer">
   <div class="frame">
-    <p>내집마련 예산 계산기 · 현행 규제 2026.11 반영 · 참고용이며 실제 대출 심사 결과와 다를 수 있어요.</p>
+    <p>내집마련 예산 계산기 · 현행 규제 2027.1 반영 · 참고용이며 실제 대출 심사 결과와 다를 수 있어요.</p>
     <p><a href="calculator/didimdol.html">디딤돌대출 계산기</a> · <a href="calculator/newborn-loan.html">신생아특례대출 계산기</a> · <a href="calculator/mortgage-limit.html">주담대 한도 계산기</a> · <a href="calculator/dsr.html">DSR 계산기</a></p>
     <p><a href="guide/">대출 가이드</a> · <a href="guide/faq.html">자주 묻는 질문</a> · <a href="about.html">소개</a> · <a href="contact.html">문의</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a></p>
   </div>

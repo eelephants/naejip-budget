@@ -9,7 +9,7 @@ export const EOK = 100_000_000;
 /** 규제지역 / 비규제지역 두 시나리오 키 */
 export type RegionKey = "reg" | "non";
 
-export type RulesetId = "2024-07" | "2026-08" | "2026-10" | "2026-11";
+export type RulesetId = "2024-07" | "2026-08" | "2026-10" | "2026-11" | "2027-01";
 
 export interface Ruleset {
   id: RulesetId;
@@ -34,6 +34,8 @@ export interface Ruleset {
   bogeumSpouseMax: number | null;
   /** 디딤돌 신혼 맞벌이 결혼페널티 완화: 합산 기준 초과여도 신청인 1인 소득이 이 값 이하면 가능. 없던 시점은 null */
   didimSpouseMax: number | null;
+  /** 생애최초 취득세 감면 한도 — 일반 / 취득일 기준 40세 미만 */
+  firstTimeTaxCut: { base: number; under40: number };
   /** 의무 적용 여부 (해제는 미적용 시와의 비교용) */
   stressForced: boolean;
 }
@@ -54,6 +56,7 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     stress: { metro: 0, local: 0, credit: 0, creditMin: 0 },
     bogeumSpouseMax: null,
     didimSpouseMax: null,
+    firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
     stressForced: false,
   },
 
@@ -72,6 +75,7 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     stress: { metro: 1.5, local: 1.5, credit: 1.5, creditMin: 0 }, // 당시 계산기 기준: 일괄 +1.5%p
     bogeumSpouseMax: null,
     didimSpouseMax: null,
+    firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
     stressForced: true,
   },
 
@@ -93,6 +97,7 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     stress: { metro: 3.0, local: 0.75, credit: 1.5, creditMin: 1 * EOK },
     bogeumSpouseMax: 0.7 * EOK,
     didimSpouseMax: null,
+    firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
     stressForced: true,
   },
 
@@ -117,6 +122,31 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     stress: { metro: 3.0, local: 0.75, credit: 1.5, creditMin: 1 * EOK },
     bogeumSpouseMax: 0.7 * EOK,
     didimSpouseMax: 0.6 * EOK,
+    firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
+    stressForced: true,
+  },
+
+  /* 현행 규제 (2027.1 기준) — 2026-11 대비 변경분
+   * - 기금 구입자금대출(디딤돌·신생아특례) 순자산 기준 5.11억 → 5.39억 ('27.1.1 이후 신규 접수분)
+   *   근거: 주택도시기금 공지 "기금대출 순자산 기준 변경 안내"(2026.12.15)
+   *   https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp?id=3&mode=S&articleId=1325
+   * - 40세 미만 생애최초 취득세 감면 한도 200만 → 300만원
+   *   근거: 지방세특례제한법 제36조의3 제1항제1호바목 (법률 제22178호, 2026.12.31 개정, 2027.1.1 시행) */
+  "2027-01": {
+    id: "2027-01",
+    name: "현행 규제 반영 (2027.1)",
+    newbornIncomeMax: 2.0 * EOK,
+    newbornLimit: 4 * EOK,
+    didimLimit: { multi: 3.2 * EOK, first: 2.4 * EOK, base: 2 * EOK },
+    netWorthCap: 5.39 * EOK,
+    policyLtv: { reg: 0.7, non: 0.7 },
+    generalLtv: { reg: 0.4, non: 0.7 },
+    multiHouseLtv: { reg: 0, non: 0.6, metroNon: 0 },
+    capByPrice: (p) => (p <= 15 * EOK ? 6 * EOK : p <= 25 * EOK ? 4 * EOK : 2 * EOK),
+    stress: { metro: 3.0, local: 0.75, credit: 1.5, creditMin: 1 * EOK },
+    bogeumSpouseMax: 0.7 * EOK,
+    didimSpouseMax: 0.6 * EOK,
+    firstTimeTaxCut: { base: 2_000_000, under40: 3_000_000 },
     stressForced: true,
   },
 };

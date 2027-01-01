@@ -27,7 +27,7 @@ import {
 import type { BudgetResult, FormState, RegionKey, RulesetId } from "../core";
 import { Badge, C, Card, Check, MoneyField, NumField, Row, YesNo } from "../ui";
 
-const ACTIVE_RULESET: RulesetId = "2026-11"; // 규제 변경 시 코어에 새 룰셋 추가 후 이 키만 교체
+const ACTIVE_RULESET: RulesetId = "2027-01"; // 규제 변경 시 코어에 새 룰셋 추가 후 이 키만 교체
 const REGIONS: readonly RegionKey[] = ["reg", "non"];
 const STORAGE_KEY = "naejip.form.v1";
 
@@ -132,6 +132,7 @@ function Page() {
           note="갈아타기(처분조건부 1주택)는 0으로 입력"
         />
         <YesNo label="생애최초 여부" value={f.firstTime} onChange={set("firstTime")} yes="생애최초" no="아니오" />
+        <YesNo label="매수인 40세 미만 (생애최초 취득세 감면용)" value={f.under40} onChange={set("under40")} yes="40세 미만" no="아니오" />
         <YesNo label="신혼부부 여부" value={f.newlywed} onChange={set("newlywed")} yes="신혼부부" no="아니오" />
         <NumField label="자녀수" value={f.children} onChange={set("children")} unit="명" />
         <YesNo
@@ -199,7 +200,7 @@ function Page() {
           value={f.costRate}
           onChange={set("costRate")}
           unit="%"
-          note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원) 자동 반영"
+          note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원, 40세 미만 300만원) 자동 반영"
         />
         <View style={s.totals}>
           {REGIONS.map((k) => (

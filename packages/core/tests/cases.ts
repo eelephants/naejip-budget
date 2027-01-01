@@ -95,4 +95,6 @@ export const CASES: Case[] = [
     input: { ...base, firstTime: false, gross: 1.2 * EOK, grossLower: 5500 * MAN, net: 1.0 * EOK, priceReg: 5.5 * EOK, priceNon: 5.5 * EOK },
   },
   { id: "15-nov-same-profile", ruleset: "2026-11", input: { ...base } },
+  { id: "16-jan27-under40-networth", ruleset: "2027-01", input: { ...base, under40: true, netWorth: 5.3 * EOK } },
+  { id: "17-jan27-same-profile", ruleset: "2027-01", input: { ...base } },
 ];

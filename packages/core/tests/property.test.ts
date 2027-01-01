@@ -220,3 +220,22 @@ test("P9: 2026-10 스트레스 DSR — 수도권·규제 3.0 / 지방 0.75 / 신
   const big = computeBudget({ ...base, priceNon: 9 * EOK }, R).dsr.non;
   assert.ok(big.credit > EOK && big.creditRate === 7.5, `credit=${big.credit} rate=${big.creditRate}`);
 });
+
+test("P11: 2027-01 순자산 5.39억 경계와 40세 미만 생애최초 취득세 감면 300만원", () => {
+  const base: BudgetInput = {
+    seed: 2 * EOK, gross: 6000 * MAN, net: 5000 * MAN, netWorth: 5.39 * EOK, houses: 0,
+    firstTime: true, newlywed: false, children: 0, bornAfter23: false,
+    living: 200 * MAN, loanRate: 4, loanYears: 30, isMetro: true,
+    priceReg: 4.5 * EOK, priceNon: 4.5 * EOK, costRate: 2,
+    dsrRate: 4.5, dsrYears: 30, creditRate: 6, useStress: true, existingDebtMonthly: 0,
+  };
+  const R = RULESETS["2027-01"];
+  const cost = (i: BudgetInput, r: Ruleset): number => computeBudget(i, r).s8.reg.cost;
+  assert.equal(computeBudget(base, R).didimOK, true);
+  assert.equal(computeBudget({ ...base, netWorth: 5.39 * EOK + 1 }, R).didimOK, false);
+  assert.equal(computeBudget(base, RULESETS["2026-11"]).didimOK, false, "이전 룰셋은 5.11억 유지");
+  assert.equal(cost(base, R), 700 * MAN);
+  assert.equal(cost({ ...base, under40: true }, R), 600 * MAN);
+  assert.equal(cost({ ...base, under40: true, firstTime: false }, R), 900 * MAN, "생애최초가 아니면 감면 없음");
+  assert.equal(cost({ ...base, under40: true }, RULESETS["2026-11"]), 700 * MAN, "이전 룰셋은 200만원 한도");
+});
