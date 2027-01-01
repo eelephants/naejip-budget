@@ -57,7 +57,7 @@ function fullCalcUrl(f: FormState): string {
     "dsrRate", "dsrYears", "creditRate", "existingDebt", "houses",
   ] as const;
   for (const k of keys) p.set(k, String(f[k]));
-  for (const k of ["firstTime", "newlywed", "bornAfter23"] as const) p.set(k, f[k] ? "Y" : "N");
+  for (const k of ["firstTime", "under40", "newlywed", "bornAfter23"] as const) p.set(k, f[k] ? "Y" : "N");
   p.set("metro", f.isMetro ? "1" : "0");
   p.set("stress", f.useStress ? "1" : "0");
   return "/?" + p.toString();

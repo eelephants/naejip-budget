@@ -18,6 +18,7 @@ export interface FormState {
   netWorth: string;
   houses: string;
   firstTime: boolean;
+  under40: boolean;
   newlywed: boolean;
   children: string;
   bornAfter23: boolean;
@@ -45,6 +46,7 @@ export const DEFAULT_FORM: FormState = {
   netWorth: "0",
   houses: "0",
   firstTime: false,
+  under40: false,
   newlywed: false,
   children: "0",
   bornAfter23: false,
@@ -71,6 +73,7 @@ export function toBudgetInput(f: FormState): BudgetInput {
     netWorth: parseMan(f.netWorth),
     houses: parseNum(f.houses),
     firstTime: f.firstTime,
+    under40: f.under40,
     newlywed: f.newlywed,
     children: parseNum(f.children),
     bornAfter23: f.bornAfter23,

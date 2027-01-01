@@ -22,7 +22,7 @@ import {
 import type { BudgetResult, FormState, RegionKey, RulesetId } from "@naejip/core";
 import { Badge, C, Card, Check, MoneyField, NumField, Row, YesNo } from "./src/ui";
 
-const ACTIVE_RULESET: RulesetId = "2026-11"; // 규제 변경 시 코어에 새 룰셋 추가 후 이 키만 교체
+const ACTIVE_RULESET: RulesetId = "2027-01"; // 규제 변경 시 코어에 새 룰셋 추가 후 이 키만 교체
 
 const REGIONS: readonly RegionKey[] = ["reg", "non"];
 
@@ -112,6 +112,7 @@ function Screen() {
             yes="생애최초"
             no="아니오"
           />
+          <YesNo label="매수인 40세 미만 (생애최초 취득세 감면용)" value={f.under40} onChange={set("under40")} yes="40세 미만" no="아니오" />
           <YesNo
             label="신혼부부 여부"
             value={f.newlywed}
@@ -185,7 +186,7 @@ function Screen() {
             value={f.costRate}
             onChange={set("costRate")}
             unit="%"
-            note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원) 자동 반영"
+            note="취득세·중개보수·법무사·이사 등 통상 1.5~3%. 생애최초 취득세 감면(한도 200만원, 40세 미만 300만원) 자동 반영"
           />
           <View style={s.totals}>
             {REGIONS.map((k) => (

@@ -18,6 +18,8 @@ export interface BudgetInput {
   netWorth: number;
   houses: number;
   firstTime: boolean;
+  /** 매수인이 취득일 기준 40세 미만인지 (생애최초 취득세 감면 한도 판정용). 생략 → 일반 한도 */
+  under40?: boolean;
   newlywed: boolean;
   children: number;
   bornAfter23: boolean;
@@ -294,7 +296,7 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
   function sideCost(price: number): number {
     if (price <= 0) return 0;
     let cost = (price * input.costRate) / 100;
-    if (input.firstTime) cost -= Math.min(2_000_000, cost); // 생애최초 취득세 감면(한도 200만원)
+    if (input.firstTime) cost -= Math.min(input.under40 ? R.firstTimeTaxCut.under40 : R.firstTimeTaxCut.base, cost); // 생애최초 취득세 감면
     return Math.max(cost, 0);
   }
 
