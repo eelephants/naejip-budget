@@ -129,10 +129,26 @@ function Page() {
           value={f.houses}
           onChange={set("houses")}
           unit="채"
-          note="갈아타기(처분조건부 1주택)는 0으로 입력"
+          note="갈아타기(6개월 안에 파는 처분조건부 1주택)는 0으로 입력"
         />
         <YesNo label="생애최초 여부" value={f.firstTime} onChange={set("firstTime")} yes="생애최초" no="아니오" />
         <YesNo label="매수인 40세 미만 (생애최초 취득세 감면용)" value={f.under40} onChange={set("under40")} yes="40세 미만" no="아니오" />
+        <YesNo
+          label="미혼 단독세대주 (부양가족 없음)"
+          value={f.solo !== "N"}
+          onChange={(v) => set("solo")(v ? "over30" : "N")}
+          yes="예"
+          no="아니오"
+        />
+        {f.solo !== "N" ? (
+          <YesNo
+            label="만 30세 이상"
+            value={f.solo === "over30"}
+            onChange={(v) => set("solo")(v ? "over30" : "under30")}
+            yes="30세 이상"
+            no="30세 미만"
+          />
+        ) : null}
         <YesNo label="신혼부부 여부" value={f.newlywed} onChange={set("newlywed")} yes="신혼부부" no="아니오" />
         <NumField label="자녀수" value={f.children} onChange={set("children")} unit="명" />
         <YesNo

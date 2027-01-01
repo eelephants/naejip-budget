@@ -1,8 +1,8 @@
 /* 속성(불변식) 테스트 — 계단식 한도 로직의 경계값 버그를 랜덤 탐색으로 잡는다 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RULESETS, computeBudget } from "../src/index.ts";
-import type { BudgetInput, RegionKey, Ruleset, RulesetId } from "../src/index.ts";
+import { RULESETS, computeBudget, computeDsr } from "../src/index.ts";
+import type { BudgetInput, BudgetResult, RegionKey, Ruleset, RulesetId } from "../src/index.ts";
 
 const MAN = 10_000;
 const EOK = 100_000_000;
@@ -45,6 +45,7 @@ function randomInput(rnd: () => number): BudgetInput {
     creditRate: 4 + rnd() * 6,
     useStress: rnd() < 0.8,
     existingDebtMonthly: Math.round(rnd() * 300 * MAN),
+    solo: (["N", "over30", "under30"] as const)[Math.floor(rnd() * 3)],
   };
 }
 
@@ -251,4 +252,81 @@ test("P12: 생애최초 취득세 감면은 12억원 이하 주택에만 적용"
   const r = computeBudget(input, RULESETS["2027-01"]);
   assert.equal(r.s8.reg.cost, 2100 * MAN, "12억원 정확히는 감면 적용");
   assert.equal(r.s8.non.cost, ((12 * EOK + MAN) * 2) / 100, "12억원 초과는 감면 없음");
+});
+
+/* ---- 2027-01 원문 대조 정정분 ---- */
+const J27 = RULESETS["2027-01"];
+const rich: BudgetInput = {
+  seed: 5 * EOK, gross: 1.5 * EOK, net: 1.2 * EOK, netWorth: 6 * EOK, houses: 0,
+  firstTime: true, newlywed: false, children: 0, bornAfter23: false,
+  living: 200 * MAN, loanRate: 4, loanYears: 30, isMetro: true,
+  priceReg: 7 * EOK, priceNon: 7 * EOK, costRate: 2,
+  dsrRate: 4.5, dsrYears: 30, creditRate: 6, useStress: true, existingDebtMonthly: 0,
+};
+
+test("P13: 생애최초 일반 주담대 LTV — 수도권·규제지역 70%, 지방 비규제 80%", () => {
+  const r = computeBudget(rich, J27);
+  assert.equal(r.loanType, "general");
+  assert.equal(Math.round(r.s8.reg.loan), 490_000_000);
+  assert.equal(r.s8.non.ltvUsed, 0.7);
+  assert.equal(computeBudget({ ...rich, isMetro: false }, J27).s8.non.ltvUsed, 0.8);
+  assert.equal(computeBudget({ ...rich, firstTime: false }, J27).s8.reg.loan, 7 * EOK * 0.4);
+  assert.equal(computeBudget(rich, RULESETS["2026-11"]).s8.reg.ltvUsed, 0.4, "이전 룰셋은 그대로");
+});
+
+test("P14: 기존 집을 팔지 않는 1주택자는 수도권·규제지역 대출 0", () => {
+  const one = { ...rich, houses: 1, firstTime: false };
+  const r = computeBudget(one, J27);
+  assert.equal(r.s8.reg.loan, 0);
+  assert.equal(r.s8.non.loan, 0);
+  assert.ok(computeBudget({ ...one, isMetro: false }, J27).s8.non.loan > 0);
+});
+
+test("P15: 수도권·규제지역 일반 주담대는 만기 30년 초과분을 쓰지 않는다", () => {
+  const at = (years: number, isMetro: boolean): BudgetResult => computeBudget({ ...rich, dsrYears: years, isMetro }, J27);
+  assert.equal(at(40, true).dsr.reg.mPmt, at(30, true).dsr.reg.mPmt);
+  assert.ok(at(40, false).dsr.non.mPmt < at(30, false).dsr.non.mPmt, "지방은 제한 없음");
+  const q = { loan: 3 * EOK, rate: 4, gross: 9000 * MAN, existingDebtMonthly: 0, useStress: true };
+  assert.equal(computeDsr({ ...q, years: 40, metroOrReg: true }, J27).maxLoan, computeDsr({ ...q, years: 30, metroOrReg: true }, J27).maxLoan);
+  assert.ok(computeDsr({ ...q, years: 40, metroOrReg: false }, J27).maxLoan > computeDsr({ ...q, years: 30, metroOrReg: false }, J27).maxLoan);
+});
+
+test("P16: 보금자리론 자녀별 소득, 생애최초 한도 4.2억, 규제지역 LTV 차감", () => {
+  const b: BudgetInput = { ...rich, firstTime: false, priceReg: 6 * EOK, priceNon: 6 * EOK };
+  const ok = (children: number, gross: number): boolean => computeBudget({ ...b, children, gross }, J27).bogeumOK;
+  assert.equal(ok(1, 9000 * MAN), true);
+  assert.equal(ok(1, 9000 * MAN + 1), false);
+  assert.equal(ok(2, 1 * EOK), true);
+  assert.equal(ok(2, 1 * EOK + 1), false);
+  const over = computeBudget({ ...b, children: 1, gross: 9000 * MAN }, J27);
+  assert.equal(over.loanType, "bogeum");
+  assert.equal(over.s8.reg.ltvUsed, 0.6, "연소득 7천 초과는 규제지역 60%");
+  assert.equal(over.s8.non.ltvUsed, 0.7);
+  assert.equal(computeBudget({ ...b, gross: 7000 * MAN }, J27).s8.reg.ltvUsed, 0.7, "실수요자 제외");
+  const first = computeBudget({ ...b, firstTime: true, gross: 7000 * MAN }, J27);
+  assert.equal(first.s8.reg.ltvUsed, 0.7, "생애최초 제외");
+  assert.equal(first.bogeumStandalone, 4.2 * EOK);
+});
+
+test("P17: 신생아특례 소득 — 외벌이 1.3억, 맞벌이 합산 2억·각자 1.3억", () => {
+  const ok = (gross: number, grossLower?: number): boolean =>
+    computeBudget({ ...rich, netWorth: 3 * EOK, children: 1, bornAfter23: true, gross, grossLower }, J27).newbornOK;
+  assert.equal(ok(1.3 * EOK), true);
+  assert.equal(ok(1.3 * EOK + 1), false);
+  assert.equal(ok(2 * EOK, 0.7 * EOK), true);
+  assert.equal(ok(2 * EOK, 0.7 * EOK - 1), false, "한 명이 1.3억 초과");
+  assert.equal(ok(2 * EOK + 2, 1 * EOK), false);
+});
+
+test("P18: 디딤돌 미혼 단독세대주 — 30세 이상 3억·1.5억(생애최초 2억), 30세 미만 제외", () => {
+  const s: BudgetInput = { ...rich, netWorth: 2 * EOK, seed: 2 * EOK, gross: 5000 * MAN, net: 4400 * MAN, living: 100 * MAN, solo: "over30", priceReg: 3 * EOK, priceNon: 4 * EOK };
+  const r = computeBudget(s, J27);
+  assert.equal(r.loanType, "didim");
+  assert.equal(r.didimLimit, 2 * EOK);
+  assert.equal(r.priceCap, 3 * EOK);
+  assert.equal(computeBudget({ ...s, firstTime: false }, J27).didimLimit, 1.5 * EOK);
+  assert.equal(r.s8.non.appliedType, "bogeum", "3억 초과 6억 이하는 보금자리론");
+  assert.equal(r.s8.non.policyExceeded, false);
+  assert.equal(computeBudget({ ...s, solo: "under30" }, J27).didimOK, false);
+  assert.equal(computeBudget({ ...s, solo: "under30", newlywed: true }, J27).didimOK, true, "신혼이면 단독세대주 요건을 보지 않는다");
 });

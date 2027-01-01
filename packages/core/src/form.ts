@@ -6,7 +6,7 @@
 
 import { parseMan, parseNum } from "./format.ts";
 import { lowerEarner } from "./calc.ts";
-import type { BudgetInput } from "./calc.ts";
+import type { BudgetInput, SoloStatus } from "./calc.ts";
 
 export interface FormState {
   seedSelf: string;
@@ -19,6 +19,7 @@ export interface FormState {
   houses: string;
   firstTime: boolean;
   under40: boolean;
+  solo: SoloStatus;
   newlywed: boolean;
   children: string;
   bornAfter23: boolean;
@@ -47,6 +48,7 @@ export const DEFAULT_FORM: FormState = {
   houses: "0",
   firstTime: false,
   under40: false,
+  solo: "N",
   newlywed: false,
   children: "0",
   bornAfter23: false,
@@ -74,6 +76,7 @@ export function toBudgetInput(f: FormState): BudgetInput {
     houses: parseNum(f.houses),
     firstTime: f.firstTime,
     under40: f.under40,
+    solo: f.solo,
     newlywed: f.newlywed,
     children: parseNum(f.children),
     bornAfter23: f.bornAfter23,

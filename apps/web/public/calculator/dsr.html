@@ -71,7 +71,7 @@
       "name": "DSR 40%를 넘으면 방법이 없나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "기존 대출을 줄이거나, 만기를 늘리거나, 대출액을 낮추는 방법이 있어요. 디딤돌·신생아특례 같은 기금 정책대출은 은행권 DSR 40% 대신 상품 기준으로 심사하니 자격이 되는지도 확인해 보세요."
+        "text": "기존 대출을 줄이거나, 만기를 늘리거나(수도권·규제지역은 최장 30년), 대출액을 낮추는 방법이 있어요. 디딤돌·신생아특례 같은 기금 정책대출은 은행권 DSR 40% 대신 상품 기준으로 심사하니 자격이 되는지도 확인해 보세요."
       }
     },
     {
@@ -109,7 +109,7 @@
       <label>세전 연소득 (만원) <input type="text" inputmode="numeric" name="gross" value="0" data-money><small>부부가 함께 빌리면 합산</small></label>
       <label>주담대 금액 (만원) <input type="text" inputmode="numeric" name="loan" value="30,000" data-money></label>
       <label>주담대 금리 (연 %) <input type="number" name="rate" value="4.5" step="0.1" min="0.1" max="20"></label>
-      <label>상환기간 (년) <input type="number" name="years" value="30" step="1" min="1" max="50"></label>
+      <label>상환기간 (년) <input type="number" name="years" value="30" step="1" min="1" max="50"><small>수도권·규제지역은 최장 30년으로 계산해요</small></label>
       <label>기존 대출 월 상환액 (만원) <input type="text" inputmode="numeric" name="existing" value="0" data-money><small>신용대출·자동차 할부·학자금 등</small></label>
       <label>집이 있는 곳 <select name="area"><option value="metro">수도권·규제지역</option><option value="local">지방</option></select></label>
       </div>
@@ -146,11 +146,12 @@
     <tr><td>같은 조건, 가산금리 없이</td><td>4.00%</td><td>약 143만원</td><td class="ok">34.4%</td><td>약 3억 4,910만원</td></tr>
     <tr><td>연소득 9,000만원, 5억원, 30년, 수도권, 기존 대출 없음</td><td>7.00%</td><td>약 333만원</td><td class="bad">44.4%</td><td>약 4억 5,092만원</td></tr>
     <tr><td>같은 조건, 기존 대출 월 50만원</td><td>7.00%</td><td>약 383만원</td><td class="bad">51.0%</td><td>약 3억 7,577만원</td></tr>
-    <tr><td>같은 조건, 기존 대출 월 50만원, 40년</td><td>7.00%</td><td>약 361만원</td><td class="bad">48.1%</td><td>약 4억 230만원</td></tr>
+    <tr><td>같은 조건, 기존 대출 월 50만원, 지방 30년</td><td>4.75%</td><td>약 311만원</td><td class="bad">41.4%</td><td>약 4억 7,925만원</td></tr>
+    <tr><td>같은 조건, 기존 대출 월 50만원, 지방 40년</td><td>4.75%</td><td>약 283만원</td><td class="ok">37.7%</td><td>약 5억 3,676만원</td></tr>
   </tbody></table></div>
     <p><b>지역</b>: 연소득 5,000만원으로 3억원을 빌리면 실제 금리로는 DSR 34.4%라 여유가 있어요. 그런데 수도권은 가산금리 3.0%p를 더해 7.0%로 계산하므로 47.9%가 되어 통과하지 못해요. 같은 대출이 지방에서는 4.75%로 계산해 37.6%로 통과해요. 지역 하나로 최대 대출이 약 7,000만원 가까이 차이 나요.</p>
     <p><b>기존 대출</b>: 연소득 9,000만원인 사람이 월 50만원짜리 신용대출이나 할부를 갖고 있으면, 그것만으로 수도권 주담대 최대치가 약 4억 5,092만원에서 3억 7,577만원으로 약 7,500만원 줄어요. 집을 사기 전에 작은 대출을 먼저 정리하는 게 한도를 늘리는 가장 확실한 방법이에요.</p>
-    <p><b>만기</b>: 같은 조건에서 만기를 30년에서 40년으로 늘리면 월 상환액이 줄어 최대 대출이 약 2,650만원 늘어요. 다만 총이자는 크게 늘어나니, 한도가 꼭 필요한 만큼만 늘리세요. 상환 방식에 따른 차이는 <a href="/guide/repayment.html">원리금균등·원금균등 상환 비교</a>에 정리했어요.</p>
+    <p><b>만기</b>: 수도권·규제지역 주담대는 만기가 최장 30년이라 더 늘릴 수 없어요. 지방에서는 같은 조건에서 30년을 40년으로 늘리면 월 상환액이 줄어 최대 대출이 약 5,750만원 늘어요. 다만 총이자는 크게 늘어나니, 한도가 꼭 필요한 만큼만 늘리세요. 상환 방식에 따른 차이는 <a href="/guide/repayment.html">원리금균등·원금균등 상환 비교</a>에 정리했어요.</p>
   </section>
 
   <section class="card article">
@@ -169,7 +170,7 @@
     <details><summary>스트레스 금리만큼 이자를 더 내나요?</summary><p>아니요. 스트레스 금리는 DSR을 계산할 때만 더하는 가상의 금리예요. 실제 이자는 약정 금리대로 내지만, 더 높은 금리로 계산한 원리금이 40% 안에 들어와야 해서 한도가 줄어요.</p></details>
     <details><summary>고정금리로 받으면 한도가 늘어나나요?</summary><p>고정금리 기간이 긴 상품일수록 가산폭이 줄어드는 구조라 실제 한도는 이 계산기의 보수적 추정보다 클 수 있어요. 정확한 값은 은행에서 확인하세요.</p></details>
     <details><summary>신용대출도 DSR에 들어가나요?</summary><p>네. 마이너스통장, 자동차 할부, 카드론, 학자금 대출의 원리금이 모두 포함돼요. 기존 대출 월 상환액 칸에 합쳐서 넣으세요.</p></details>
-    <details><summary>DSR 40%를 넘으면 방법이 없나요?</summary><p>기존 대출을 줄이거나, 만기를 늘리거나, 대출액을 낮추는 방법이 있어요. 디딤돌·신생아특례 같은 기금 정책대출은 은행권 DSR 40% 대신 상품 기준으로 심사하니 자격이 되는지도 확인해 보세요.</p></details>
+    <details><summary>DSR 40%를 넘으면 방법이 없나요?</summary><p>기존 대출을 줄이거나, 만기를 늘리거나(수도권·규제지역은 최장 30년), 대출액을 낮추는 방법이 있어요. 디딤돌·신생아특례 같은 기금 정책대출은 은행권 DSR 40% 대신 상품 기준으로 심사하니 자격이 되는지도 확인해 보세요.</p></details>
     <details><summary>연소득은 무엇을 기준으로 넣나요?</summary><p>세전 연소득이에요. 근로소득자는 원천징수영수증의 총급여를 넣으면 되고, 은행은 증빙 소득 기준으로 다시 계산해요.</p></details>
   </section>
 
