@@ -11,6 +11,9 @@ export const FIRST_TIME_TAX_PRICE_MAX = 12 * EOK;
 
 export type LoanType = "newborn" | "didim" | "bogeum" | "general";
 
+/** 미혼 단독세대주 여부: N 아님 / over30 만 30세 이상 / under30 만 30세 미만 */
+export type SoloStatus = "N" | "over30" | "under30";
+
 /** 금액은 모두 원 단위, 이율은 % 단위 */
 export interface BudgetInput {
   seed: number;
@@ -41,6 +44,8 @@ export interface BudgetInput {
   creditRate: number;
   useStress: boolean;
   existingDebtMonthly: number;
+  /** 미혼 단독세대주 (디딤돌 요건 판정용). 생략·"N" → 해당 없음 */
+  solo?: SoloStatus;
 }
 
 export interface Step5 {
@@ -165,11 +170,15 @@ export interface DsrQuick {
   maxLoan: number;
 }
 
+/** 수도권·규제지역 일반 주담대는 최장 만기를 넘겨 넣어도 상한으로 계산한다 */
+export const termYears = (years: number, metroOrReg: boolean, R: Ruleset): number =>
+  metroOrReg && R.metroMaxYears !== null ? Math.min(years, R.metroMaxYears) : years;
+
 /** 대출액을 정해 놓고 DSR을 보는 단독 계산 (주담대 + 기존부채, 신용대출 없음) — dsrCheck와 같은 상환식·가산금리 */
 export function computeDsr(q: DsrQuickInput, R: Ruleset): DsrQuick {
   const rate = q.rate + (q.useStress && R.stress.metro > 0 ? (q.metroOrReg ? R.stress.metro : R.stress.local) : 0);
   const mr = rate / 100 / 12;
-  const months = q.years * 12;
+  const months = termYears(q.years, q.metroOrReg, R) * 12;
   const mPmt = pmt(mr, months, q.loan);
   const tot = mPmt + q.existingDebtMonthly;
   const monthlyGross = q.gross / 12;
@@ -187,10 +196,17 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
   /* ---- 2단계: 정책대출 자격 (소득 + 순자산 요건) ---- */
   const netWorthOK = input.netWorth <= R.netWorthCap; // 기금대출(신생아·디딤돌) 자산요건
 
-  const newbornOK = noHouse && input.bornAfter23 && gross <= R.newbornIncomeMax && netWorthOK;
+  // 맞벌이면 합산 상한과 각자 상한을 함께 보고, 외벌이는 각자 상한만 적용
+  const higherEarner = input.grossLower !== undefined && input.grossLower < gross ? gross - input.grossLower : gross;
+  const newbornIncomeOK = gross <= R.newbornIncomeMax && (R.newbornEachMax === null || higherEarner <= R.newbornEachMax);
+  const newbornOK = noHouse && input.bornAfter23 && newbornIncomeOK && netWorthOK;
+  // 미혼 단독세대주 요건은 신혼·자녀가 없을 때만 의미가 있다
+  const solo: SoloStatus = R.didimSolo && !input.newlywed && input.children === 0 ? (input.solo ?? "N") : "N";
+  const didimSolo = solo === "over30" ? R.didimSolo : null;
   const didimOK =
     noHouse &&
     netWorthOK &&
+    solo !== "under30" &&
     (gross <= 0.6 * EOK ||
       (gross <= 0.7 * EOK && (input.firstTime || input.children >= 2)) ||
       (gross <= 0.85 * EOK && input.newlywed) ||
@@ -199,9 +215,9 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
     noHouse &&
     (gross <= 0.7 * EOK ||
       (input.children >= 3 && gross <= 1.0 * EOK) ||
-      (input.children === 2 && gross <= 0.9 * EOK) ||
+      (input.children === 2 && gross <= R.bogeum.income2) ||
       (input.newlywed && gross <= 0.85 * EOK) ||
-      (input.children === 1 && gross <= 0.8 * EOK) ||
+      (input.children === 1 && gross <= R.bogeum.income1) ||
       (input.newlywed && R.bogeumSpouseMax !== null && (input.grossLower ?? gross) <= R.bogeumSpouseMax));
 
   const loanType: LoanType = newbornOK ? "newborn" : didimOK ? "didim" : bogeumOK ? "bogeum" : "general";
@@ -221,9 +237,12 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
     input.children >= 2 || input.newlywed
       ? R.didimLimit.multi
       : input.firstTime
-        ? R.didimLimit.first
-        : R.didimLimit.base;
-  const bogeumStandalone = input.children >= 3 ? 4 * EOK : 3.6 * EOK;
+        ? (didimSolo ?? R.didimLimit).first
+        : (didimSolo ?? R.didimLimit).base;
+  const bogeumStandalone = Math.max(
+    input.children >= 3 ? R.bogeum.limit.multi : R.bogeum.limit.base,
+    input.firstTime ? R.bogeum.limit.first : 0,
+  );
   const bogeumExtra = Math.max(bogeumStandalone - didimLimit, 0); // 디딤돌 한도 초과분의 보금자리 추가 조달
 
   const A = conservative;
@@ -241,20 +260,30 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
     if (houses >= 2) {
       return region === "reg" ? R.multiHouseLtv.reg : isMetro ? R.multiHouseLtv.metroNon : R.multiHouseLtv.non;
     }
+    if (houses === 1 && R.oneHouseMetroBan && (region === "reg" || isMetro)) return 0; // 처분조건부는 0채로 입력받는다
+    if (noHouse && input.firstTime && R.firstTimeLtv) {
+      return region === "reg" ? R.firstTimeLtv.reg : isMetro ? R.firstTimeLtv.metroNon : R.firstTimeLtv.non;
+    }
     return R.generalLtv[region];
   };
 
+  /** 보금자리론 LTV — 규제지역은 생애최초·실수요자가 아니면 차감 */
+  const bogeumLtvOf = (region: RegionKey): number =>
+    region === "reg" && !input.firstTime && gross > R.bogeum.exemptIncome ? R.bogeum.regLtv : R.policyLtv[region];
+  const ltvRoom = (ltv: number): number => (ltv >= 1 ? Infinity : seed / (1 - ltv) - seed);
+
   /* ---- 5단계: 지역별 LTV ---- */
   function step5(region: RegionKey): Step5 {
-    const ltv = loanType === "general" ? generalLtvOf(region) : R.policyLtv[region];
-    const ltvCap = ltv >= 1 ? Infinity : seed / (1 - ltv) - seed;
+    const ltv =
+      loanType === "general" ? generalLtvOf(region) : loanType === "bogeum" ? bogeumLtvOf(region) : R.policyLtv[region];
+    const ltvCap = ltvRoom(ltv);
     let amt: number;
     let parts: Step5["parts"] = null;
     if (loanType === "newborn") {
       amt = Math.min(amtNewborn, ltvCap);
     } else if (loanType === "didim") {
       const d = Math.min(ltvCap, amtDidim);
-      const e = Math.max(Math.min(ltvCap - d, amtDidimExtra), 0);
+      const e = Math.max(Math.min(ltvRoom(bogeumLtvOf(region)) - d, amtDidimExtra), 0); // 추가분은 보금자리론 LTV까지만
       amt = d + e;
       parts = { d, e };
     } else if (loanType === "bogeum") {
@@ -273,7 +302,7 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
       : loanType === "didim"
         ? input.newlywed || input.children >= 2
           ? 6 * EOK
-          : 5 * EOK
+          : (didimSolo?.priceMax ?? 5 * EOK)
         : loanType === "bogeum"
           ? 6 * EOK
           : Infinity;
@@ -311,9 +340,18 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
     let appliedType: LoanType;
     let ltvUsed: number;
     if (loanType !== "general" && price <= priceCap && price > 0) {
-      ltvUsed = R.policyLtv[region];
+      ltvUsed = s5.ltv;
       loan = Math.min(s5.amt, price * ltvUsed);
+      if (s5.parts) {
+        const d = Math.min(s5.parts.d, price * ltvUsed);
+        loan = d + Math.max(Math.min(s5.parts.e, price * bogeumLtvOf(region) - d), 0);
+      }
       appliedType = loanType;
+    } else if (didimSolo && didimOK && bogeumOK && price > priceCap && price <= 6 * EOK) {
+      // 단독세대주는 디딤돌 집값 상한이 3억이라, 6억까지는 보금자리론으로 이어진다
+      ltvUsed = bogeumLtvOf(region);
+      loan = Math.min((conservative * 120) / 150, bogeumStandalone, price * ltvUsed);
+      appliedType = "bogeum";
     } else {
       ltvUsed = generalLtvOf(region);
       const adjGeneral = isPolicy ? (conservative * 120) / 150 : conservative;
@@ -335,7 +373,7 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
       budget,
       ok: price > 0 && price <= budget,
       shortfall: Math.max(price - budget, 0),
-      policyExceeded: loanType !== "general" && price > priceCap,
+      policyExceeded: appliedType === "general" && loanType !== "general" && price > priceCap,
     };
   }
 
@@ -348,7 +386,8 @@ export function computeBudget(input: BudgetInput, R: Ruleset): BudgetResult {
     const metroOrReg = region === "reg" || isMetro;
     const rate = input.dsrRate + (stressOn ? (metroOrReg ? R.stress.metro : R.stress.local) : 0);
     const creditRate = input.creditRate + (stressOn && credit > R.stress.creditMin ? R.stress.credit : 0);
-    const mPmt = pmt(rate / 100 / 12, input.dsrYears * 12, s8.loan);
+    const years = s8.appliedType === "general" ? termYears(input.dsrYears, metroOrReg, R) : input.dsrYears;
+    const mPmt = pmt(rate / 100 / 12, years * 12, s8.loan);
     const cPmt = (credit / 5 + credit * (creditRate / 100)) / 12;
     const tot = mPmt + cPmt + input.existingDebtMonthly;
     const monthlyGross = gross / 12;

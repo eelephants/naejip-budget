@@ -2027,11 +2027,11 @@
   "affordable": 888115659.525787,
   "conservative": 636000000,
   "didimLimit": 320000000,
-  "bogeumStandalone": 360000000,
-  "bogeumExtra": 40000000,
+  "bogeumStandalone": 420000000,
+  "bogeumExtra": 100000000,
   "amtNewborn": 0,
   "amtDidim": 320000000,
-  "amtDidimExtra": 40000000,
+  "amtDidimExtra": 100000000,
   "amtBogeum": 0,
   "amtGeneral": 636000000,
   "priceCap": 600000000,
@@ -2039,19 +2039,19 @@
    "reg": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     }
    },
    "non": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     }
    }
   },
@@ -2059,41 +2059,41 @@
    "reg": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     },
-    "budgetBefore": 550000000,
-    "loanWithCap": 360000000,
-    "budgetCap": 550000000,
-    "effLtv": 0.6545454545454545
+    "budgetBefore": 610000000,
+    "loanWithCap": 420000000,
+    "budgetCap": 600000000,
+    "effLtv": 0.7
    },
    "non": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     },
-    "budgetBefore": 550000000,
-    "loanWithCap": 360000000,
-    "budgetCap": 550000000,
-    "effLtv": 0.6545454545454545
+    "budgetBefore": 610000000,
+    "loanWithCap": 420000000,
+    "budgetCap": 600000000,
+    "effLtv": 0.7
    }
   },
   "s8": {
    "reg": {
     "price": 1000000000,
-    "loan": 400000000,
+    "loan": 508800000,
     "appliedType": "general",
-    "ltvUsed": 0.4,
+    "ltvUsed": 0.7,
     "cost": 17000000,
     "availSeed": 173000000,
-    "budget": 573000000,
+    "budget": 681800000,
     "ok": false,
-    "shortfall": 427000000,
+    "shortfall": 318200000,
     "policyExceeded": true
    },
    "non": {
@@ -2112,17 +2112,17 @@
   "dsr": {
    "reg": {
     "price": 1000000000,
-    "loan": 400000000,
+    "loan": 508800000,
     "appliedType": "general",
-    "mPmt": 2796858.034211106,
-    "credit": 427000000,
-    "cPmt": 9785416.666666666,
+    "mPmt": 3557603.4195165266,
+    "credit": 318200000,
+    "cPmt": 7292083.333333333,
     "existing": 0,
     "rate": 7.5,
     "creditRate": 7.5,
-    "tot": 12582274.700877773,
+    "tot": 10849686.75284986,
     "monthlyGross": 7037500,
-    "ratio": 1.787889833162028,
+    "ratio": 1.5416961638152555,
     "pass": false
    },
    "non": {
@@ -2167,11 +2167,11 @@
   "affordable": 888115659.525787,
   "conservative": 636000000,
   "didimLimit": 320000000,
-  "bogeumStandalone": 360000000,
-  "bogeumExtra": 40000000,
+  "bogeumStandalone": 420000000,
+  "bogeumExtra": 100000000,
   "amtNewborn": 0,
   "amtDidim": 320000000,
-  "amtDidimExtra": 40000000,
+  "amtDidimExtra": 100000000,
   "amtBogeum": 0,
   "amtGeneral": 636000000,
   "priceCap": 600000000,
@@ -2179,19 +2179,19 @@
    "reg": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     }
    },
    "non": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     }
    }
   },
@@ -2199,41 +2199,41 @@
    "reg": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     },
-    "budgetBefore": 550000000,
-    "loanWithCap": 360000000,
-    "budgetCap": 550000000,
-    "effLtv": 0.6545454545454545
+    "budgetBefore": 610000000,
+    "loanWithCap": 420000000,
+    "budgetCap": 600000000,
+    "effLtv": 0.7
    },
    "non": {
     "ltv": 0.7,
     "ltvCap": 443333333.33333325,
-    "amt": 360000000,
+    "amt": 420000000,
     "parts": {
      "d": 320000000,
-     "e": 40000000
+     "e": 100000000
     },
-    "budgetBefore": 550000000,
-    "loanWithCap": 360000000,
-    "budgetCap": 550000000,
-    "effLtv": 0.6545454545454545
+    "budgetBefore": 610000000,
+    "loanWithCap": 420000000,
+    "budgetCap": 600000000,
+    "effLtv": 0.7
    }
   },
   "s8": {
    "reg": {
     "price": 1000000000,
-    "loan": 400000000,
+    "loan": 508800000,
     "appliedType": "general",
-    "ltvUsed": 0.4,
+    "ltvUsed": 0.7,
     "cost": 18000000,
     "availSeed": 172000000,
-    "budget": 572000000,
+    "budget": 680800000,
     "ok": false,
-    "shortfall": 428000000,
+    "shortfall": 319200000,
     "policyExceeded": true
    },
    "non": {
@@ -2252,17 +2252,17 @@
   "dsr": {
    "reg": {
     "price": 1000000000,
-    "loan": 400000000,
+    "loan": 508800000,
     "appliedType": "general",
-    "mPmt": 2796858.034211106,
-    "credit": 428000000,
-    "cPmt": 9808333.333333334,
+    "mPmt": 3557603.4195165266,
+    "credit": 319200000,
+    "cPmt": 7315000,
     "existing": 0,
     "rate": 7.5,
     "creditRate": 7.5,
-    "tot": 12605191.36754444,
+    "tot": 10872603.419516526,
     "monthlyGross": 7037500,
-    "ratio": 1.7911461978748762,
+    "ratio": 1.5449525285281032,
     "pass": false
    },
    "non": {
@@ -2278,6 +2278,274 @@
     "tot": 10872603.419516526,
     "monthlyGross": 7037500,
     "ratio": 1.5449525285281032,
+    "pass": false
+   }
+  },
+  "stressOn": true
+ },
+ "18-jan27-general-firsttime": {
+  "ruleset": "2027-01",
+  "seed": 300000000,
+  "gross": 150000000,
+  "net": 120000000,
+  "netWorth": 190000000,
+  "houses": 0,
+  "firstTime": true,
+  "newlywed": false,
+  "children": 0,
+  "bornAfter23": false,
+  "netWorthOK": true,
+  "newbornOK": false,
+  "didimOK": false,
+  "bogeumOK": false,
+  "loanType": "general",
+  "isPolicy": false,
+  "monthlyNet": 10000000,
+  "living": 2000000,
+  "pay": 8000000,
+  "months": 360,
+  "affordable": 1675689923.6335604,
+  "conservative": 960000000,
+  "didimLimit": 240000000,
+  "bogeumStandalone": 420000000,
+  "bogeumExtra": 180000000,
+  "amtNewborn": 0,
+  "amtDidim": 0,
+  "amtDidimExtra": 0,
+  "amtBogeum": 0,
+  "amtGeneral": 960000000,
+  "priceCap": null,
+  "s5": {
+   "reg": {
+    "ltv": 0.7,
+    "ltvCap": 699999999.9999999,
+    "amt": 600000000,
+    "parts": null
+   },
+   "non": {
+    "ltv": 0.7,
+    "ltvCap": 699999999.9999999,
+    "amt": 600000000,
+    "parts": null
+   }
+  },
+  "s6": {
+   "reg": {
+    "ltv": 0.7,
+    "ltvCap": 699999999.9999999,
+    "amt": 600000000,
+    "parts": null,
+    "budgetBefore": 900000000,
+    "loanWithCap": 600000000,
+    "budgetCap": 900000000,
+    "effLtv": 0.6666666666666666
+   },
+   "non": {
+    "ltv": 0.7,
+    "ltvCap": 699999999.9999999,
+    "amt": 600000000,
+    "parts": null,
+    "budgetBefore": 900000000,
+    "loanWithCap": 600000000,
+    "budgetCap": 900000000,
+    "effLtv": 0.6666666666666666
+   }
+  },
+  "s8": {
+   "reg": {
+    "price": 700000000,
+    "loan": 489999999.99999994,
+    "appliedType": "general",
+    "ltvUsed": 0.7,
+    "cost": 12000000,
+    "availSeed": 288000000,
+    "budget": 778000000,
+    "ok": true,
+    "shortfall": 0,
+    "policyExceeded": false
+   },
+   "non": {
+    "price": 700000000,
+    "loan": 489999999.99999994,
+    "appliedType": "general",
+    "ltvUsed": 0.7,
+    "cost": 12000000,
+    "availSeed": 288000000,
+    "budget": 778000000,
+    "ok": true,
+    "shortfall": 0,
+    "policyExceeded": false
+   }
+  },
+  "dsr": {
+   "reg": {
+    "price": 700000000,
+    "loan": 489999999.99999994,
+    "appliedType": "general",
+    "mPmt": 3426151.091908605,
+    "credit": 0,
+    "cPmt": 0,
+    "existing": 0,
+    "rate": 7.5,
+    "creditRate": 6,
+    "tot": 3426151.091908605,
+    "monthlyGross": 12500000,
+    "ratio": 0.27409208735268836,
+    "pass": true
+   },
+   "non": {
+    "price": 700000000,
+    "loan": 489999999.99999994,
+    "appliedType": "general",
+    "mPmt": 3426151.091908605,
+    "credit": 0,
+    "cPmt": 0,
+    "existing": 0,
+    "rate": 7.5,
+    "creditRate": 6,
+    "tot": 3426151.091908605,
+    "monthlyGross": 12500000,
+    "ratio": 0.27409208735268836,
+    "pass": true
+   }
+  },
+  "stressOn": true
+ },
+ "19-jan27-solo-over30": {
+  "ruleset": "2027-01",
+  "seed": 190000000,
+  "gross": 50000000,
+  "net": 44000000,
+  "netWorth": 190000000,
+  "houses": 0,
+  "firstTime": true,
+  "newlywed": false,
+  "children": 0,
+  "bornAfter23": false,
+  "netWorthOK": true,
+  "newbornOK": false,
+  "didimOK": true,
+  "bogeumOK": true,
+  "loanType": "didim",
+  "isPolicy": true,
+  "monthlyNet": 3666666.6666666665,
+  "living": 1000000,
+  "pay": 2666666.6666666665,
+  "months": 360,
+  "affordable": 558563307.8778534,
+  "conservative": 400000000,
+  "didimLimit": 200000000,
+  "bogeumStandalone": 420000000,
+  "bogeumExtra": 220000000,
+  "amtNewborn": 0,
+  "amtDidim": 200000000,
+  "amtDidimExtra": 200000000,
+  "amtBogeum": 0,
+  "amtGeneral": 400000000,
+  "priceCap": 300000000,
+  "s5": {
+   "reg": {
+    "ltv": 0.7,
+    "ltvCap": 443333333.33333325,
+    "amt": 400000000,
+    "parts": {
+     "d": 200000000,
+     "e": 200000000
+    }
+   },
+   "non": {
+    "ltv": 0.7,
+    "ltvCap": 443333333.33333325,
+    "amt": 400000000,
+    "parts": {
+     "d": 200000000,
+     "e": 200000000
+    }
+   }
+  },
+  "s6": {
+   "reg": {
+    "ltv": 0.7,
+    "ltvCap": 443333333.33333325,
+    "amt": 400000000,
+    "parts": {
+     "d": 200000000,
+     "e": 200000000
+    },
+    "budgetBefore": 590000000,
+    "loanWithCap": 210000000,
+    "budgetCap": 300000000,
+    "effLtv": 0.7
+   },
+   "non": {
+    "ltv": 0.7,
+    "ltvCap": 443333333.33333325,
+    "amt": 400000000,
+    "parts": {
+     "d": 200000000,
+     "e": 200000000
+    },
+    "budgetBefore": 590000000,
+    "loanWithCap": 210000000,
+    "budgetCap": 300000000,
+    "effLtv": 0.7
+   }
+  },
+  "s8": {
+   "reg": {
+    "price": 300000000,
+    "loan": 210000000,
+    "appliedType": "didim",
+    "ltvUsed": 0.7,
+    "cost": 4000000,
+    "availSeed": 186000000,
+    "budget": 396000000,
+    "ok": true,
+    "shortfall": 0,
+    "policyExceeded": false
+   },
+   "non": {
+    "price": 450000000,
+    "loan": 315000000,
+    "appliedType": "bogeum",
+    "ltvUsed": 0.7,
+    "cost": 7000000,
+    "availSeed": 183000000,
+    "budget": 498000000,
+    "ok": true,
+    "shortfall": 0,
+    "policyExceeded": false
+   }
+  },
+  "dsr": {
+   "reg": {
+    "price": 300000000,
+    "loan": 210000000,
+    "appliedType": "didim",
+    "mPmt": 1468350.4679608308,
+    "credit": 0,
+    "cPmt": 0,
+    "existing": 0,
+    "rate": 7.5,
+    "creditRate": 6,
+    "tot": 1468350.4679608308,
+    "monthlyGross": 4166666.6666666665,
+    "ratio": 0.3524041123105994,
+    "pass": true
+   },
+   "non": {
+    "price": 450000000,
+    "loan": 315000000,
+    "appliedType": "bogeum",
+    "mPmt": 2202525.7019412457,
+    "credit": 0,
+    "cPmt": 0,
+    "existing": 0,
+    "rate": 7.5,
+    "creditRate": 6,
+    "tot": 2202525.7019412457,
+    "monthlyGross": 4166666.6666666665,
+    "ratio": 0.528606168465899,
     "pass": false
    }
   },

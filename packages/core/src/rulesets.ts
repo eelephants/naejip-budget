@@ -36,9 +36,37 @@ export interface Ruleset {
   didimSpouseMax: number | null;
   /** 생애최초 취득세 감면 한도 — 일반 / 취득일 기준 40세 미만 */
   firstTimeTaxCut: { base: number; under40: number };
+  /** 생애최초 일반 주담대 LTV. null이면 generalLtv와 구분하지 않음(과거 룰셋) */
+  firstTimeLtv: { reg: number; metroNon: number; non: number } | null;
+  /** 기존 집을 팔지 않는 1주택자의 추가 구입 주담대를 수도권·규제지역에서 막는지 */
+  oneHouseMetroBan: boolean;
+  /** 수도권·규제지역 일반 주담대 최장 만기(년). null이면 제한 없음 */
+  metroMaxYears: number | null;
+  /** 신생아특례 외벌이 소득 상한이자 맞벌이 각자의 상한. null이면 합산 상한(newbornIncomeMax)만 본다 */
+  newbornEachMax: number | null;
+  /** 보금자리론 소득 상한(자녀수별)·한도·규제지역 LTV */
+  bogeum: {
+    income1: number;
+    income2: number;
+    limit: { base: number; multi: number; first: number };
+    /** 규제지역 LTV — 생애최초·실수요자(연소득 exemptIncome 이하)는 policyLtv 유지 */
+    regLtv: number;
+    exemptIncome: number;
+  };
+  /** 디딤돌 미혼 단독세대주 요건 (만 30세 미만은 대상 제외). null이면 미구분 */
+  didimSolo: { priceMax: number; base: number; first: number } | null;
   /** 의무 적용 여부 (해제는 미적용 시와의 비교용) */
   stressForced: boolean;
 }
+
+/** 2026.11까지의 룰셋은 배포 당시 계산을 그대로 재현한다 (값 정정은 2027-01부터) */
+const BOGEUM_BEFORE: Ruleset["bogeum"] = {
+  income1: 0.8 * EOK,
+  income2: 0.9 * EOK,
+  limit: { base: 3.6 * EOK, multi: 4 * EOK, first: 3.6 * EOK },
+  regLtv: 0.7,
+  exemptIncome: 0.7 * EOK,
+};
 
 export const RULESETS: Record<RulesetId, Ruleset> = {
   /* 강의 원본 기준 (월부 내마기초 예산표가 작성된 2024년 7월 시점 규제) */
@@ -57,6 +85,12 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     bogeumSpouseMax: null,
     didimSpouseMax: null,
     firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
+    firstTimeLtv: null,
+    oneHouseMetroBan: false,
+    metroMaxYears: null,
+    newbornEachMax: null,
+    bogeum: BOGEUM_BEFORE,
+    didimSolo: null,
     stressForced: false,
   },
 
@@ -76,6 +110,12 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     bogeumSpouseMax: null,
     didimSpouseMax: null,
     firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
+    firstTimeLtv: null,
+    oneHouseMetroBan: false,
+    metroMaxYears: null,
+    newbornEachMax: null,
+    bogeum: BOGEUM_BEFORE,
+    didimSolo: null,
     stressForced: true,
   },
 
@@ -98,6 +138,12 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     bogeumSpouseMax: 0.7 * EOK,
     didimSpouseMax: null,
     firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
+    firstTimeLtv: null,
+    oneHouseMetroBan: false,
+    metroMaxYears: null,
+    newbornEachMax: null,
+    bogeum: BOGEUM_BEFORE,
+    didimSolo: null,
     stressForced: true,
   },
 
@@ -123,6 +169,12 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     bogeumSpouseMax: 0.7 * EOK,
     didimSpouseMax: 0.6 * EOK,
     firstTimeTaxCut: { base: 2_000_000, under40: 2_000_000 },
+    firstTimeLtv: null,
+    oneHouseMetroBan: false,
+    metroMaxYears: null,
+    newbornEachMax: null,
+    bogeum: BOGEUM_BEFORE,
+    didimSolo: null,
     stressForced: true,
   },
 
@@ -131,7 +183,14 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
    *   근거: 주택도시기금 공지 "기금대출 순자산 기준 변경 안내"(2026.12.15)
    *   https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp?id=3&mode=S&articleId=1325
    * - 40세 미만 생애최초 취득세 감면 한도 200만 → 300만원
-   *   근거: 지방세특례제한법 제36조의3 제1항제1호바목 (법률 제22178호, 2026.12.31 개정, 2027.1.1 시행) */
+   *   근거: 지방세특례제한법 제36조의3 제1항제1호바목 (법률 제22178호, 2026.12.31 개정, 2027.1.1 시행)
+   * 원문 대조로 정정한 값 (시행은 그 이전, 이전 룰셋은 재현용으로 그대로 둠)
+   * - 생애최초 일반 주담대 LTV 수도권·규제지역 70% / 지방 비규제 80%, 기존 집을 팔지 않는 1주택자는 수도권·규제지역 0%,
+   *   수도권·규제지역 주담대 만기 30년 이내. 근거: 금융위 https://www.fsc.go.kr/no010101/84824 , /87222
+   * - 보금자리론 1자녀 9천만원·2자녀 이상 1억원, 생애최초 한도 4.2억, 규제지역 LTV 10%p 차감(생애최초·실수요자 제외)
+   *   근거: 한국주택금융공사 https://bank.hf.go.kr/IBMN01M002
+   * - 신생아특례 외벌이 1.3억(맞벌이 합산 2억이되 각자 1.3억 이하), 디딤돌 만 30세 이상 미혼 단독세대주 3억·60㎡ 이하 주택, 한도 1.5억(생애최초 2억)
+   *   근거: 주택도시기금 https://nhuf.molit.go.kr 상품 안내 FP05030801, FP05030101 */
   "2027-01": {
     id: "2027-01",
     name: "현행 규제 반영 (2027.1)",
@@ -147,6 +206,18 @@ export const RULESETS: Record<RulesetId, Ruleset> = {
     bogeumSpouseMax: 0.7 * EOK,
     didimSpouseMax: 0.6 * EOK,
     firstTimeTaxCut: { base: 2_000_000, under40: 3_000_000 },
+    firstTimeLtv: { reg: 0.7, metroNon: 0.7, non: 0.8 },
+    oneHouseMetroBan: true,
+    metroMaxYears: 30,
+    newbornEachMax: 1.3 * EOK,
+    bogeum: {
+      income1: 0.9 * EOK,
+      income2: 1.0 * EOK,
+      limit: { base: 3.6 * EOK, multi: 4 * EOK, first: 4.2 * EOK },
+      regLtv: 0.6,
+      exemptIncome: 0.7 * EOK,
+    },
+    didimSolo: { priceMax: 3 * EOK, base: 1.5 * EOK, first: 2 * EOK },
     stressForced: true,
   },
 };

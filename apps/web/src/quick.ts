@@ -16,6 +16,7 @@ import {
   parseMan,
   parseNum,
   pct,
+  termYears,
   toBudgetInput,
 } from "@naejip/core";
 import type { BudgetResult, FormState, RegionKey, Ruleset } from "@naejip/core";
@@ -44,6 +45,14 @@ function readForm(): FormState {
   if (has("netWorth")) f.netWorth = fieldValue("netWorth");
   if (has("children")) f.children = fieldValue("children");
   if (has("price")) f.priceReg = f.priceNon = fieldValue("price");
+  if (has("solo")) f.solo = fieldValue("solo") as FormState["solo"];
+  if (has("grossLower")) {
+    // 합산 소득을 부부 두 칸으로 나눠 각자 상한까지 판정한다
+    const total = parseNum(f.grossSelf);
+    const lower = Math.min(parseNum(fieldValue("grossLower")), total / 2);
+    f.grossSelf = String(total - lower);
+    f.grossSpouse = String(lower);
+  }
   for (const k of ["firstTime", "newlywed"] as const) if (has(k)) f[k] = fieldValue(k) === "Y";
   return f;
 }
@@ -54,7 +63,7 @@ function fullCalcUrl(f: FormState): string {
   const keys = [
     "seedSelf", "seedSpouse", "grossSelf", "grossSpouse", "netSelf", "netSpouse", "netWorth",
     "children", "livingCost", "loanRate", "loanYears", "priceReg", "priceNon", "costRate",
-    "dsrRate", "dsrYears", "creditRate", "existingDebt", "houses",
+    "dsrRate", "dsrYears", "creditRate", "existingDebt", "houses", "solo",
   ] as const;
   for (const k of keys) p.set(k, String(f[k]));
   for (const k of ["firstTime", "under40", "newlywed", "bornAfter23"] as const) p.set(k, f[k] ? "Y" : "N");
@@ -98,17 +107,20 @@ const isEmpty = (f: FormState): boolean => parseMan(f.seedSelf) === 0 && parseMa
 function renderDidim(f: FormState): string {
   const res = computeBudget(toBudgetInput(f), R);
   const incomeCap = f.newlywed ? 0.85 * EOK : f.firstTime || parseNum(f.children) >= 2 ? 0.7 * EOK : 0.6 * EOK;
-  const why = !res.netWorthOK
+  const solo = f.newlywed || parseNum(f.children) > 0 ? "N" : f.solo;
+  const why = solo === "under30"
+    ? "만 30세 미만 미혼 단독세대주는 신청할 수 없어요."
+    : !res.netWorthOK
     ? `부부합산 순자산이 기준 ${fmt(R.netWorthCap)}을 넘어요.`
     : res.gross > incomeCap
       ? `부부합산 소득이 이 조건의 기준 ${fmt(incomeCap)}을 넘어요.`
       : "";
   const limit = res.didimLimit;
-  const priceCap = f.newlywed || parseNum(f.children) >= 2 ? 6 * EOK : 5 * EOK;
+  const priceCap = f.newlywed || parseNum(f.children) >= 2 ? 6 * EOK : solo === "over30" && R.didimSolo ? R.didimSolo.priceMax : 5 * EOK;
   return `${verdict(res.didimOK, res.didimOK ? "디딤돌대출 대상이에요." : `디딤돌대출 대상이 아니에요. ${why}`)}
     ${rows([
       ["디딤돌 한도", fmt(limit)],
-      ["매매가 상한", `${fmt(priceCap)} 이하 주택`],
+      ["매매가 상한", `${fmt(priceCap)} 이하 주택${solo === "over30" ? " (전용 60㎡ 이하)" : ""}`],
       ["소득 기준", `${fmt(incomeCap)} 이하`],
       ["이 조건에서 이용할 대출", LOAN_LABEL[res.loanType]],
     ])}
@@ -116,17 +128,20 @@ function renderDidim(f: FormState): string {
 }
 
 function renderNewborn(f: FormState): string {
+  const eachMax = R.newbornEachMax ?? R.newbornIncomeMax;
   const res = computeBudget(toBudgetInput(f), R);
   const why = !res.netWorthOK
     ? `부부합산 순자산이 기준 ${fmt(R.netWorthCap)}을 넘어요.`
     : res.gross > R.newbornIncomeMax
-      ? `부부합산 소득이 기준 ${fmt(R.newbornIncomeMax)}을 넘어요.`
-      : "";
+      ? `부부합산 소득이 맞벌이 기준 ${fmt(R.newbornIncomeMax)}을 넘어요.`
+      : parseMan(f.grossSpouse) > 0
+        ? `맞벌이는 부부 각자 소득이 ${fmt(eachMax)} 이하여야 해요.`
+        : `외벌이 소득 기준 ${fmt(eachMax)}을 넘어요. 맞벌이라면 소득이 낮은 쪽의 연소득도 넣어 주세요.`;
   return `${verdict(res.newbornOK, res.newbornOK ? "신생아특례대출 대상이에요." : `신생아특례대출 대상이 아니에요. ${why}`)}
     ${rows([
       ["신생아특례 한도", fmt(R.newbornLimit)],
       ["매매가 상한", "9억원 이하 주택"],
-      ["소득 기준", `${fmt(R.newbornIncomeMax)} 이하 (맞벌이 한시 완화 기준)`],
+      ["소득 기준", parseMan(f.grossSpouse) > 0 ? `합산 ${fmt(R.newbornIncomeMax)} 이하, 각자 ${fmt(eachMax)} 이하` : `${fmt(eachMax)} 이하 (외벌이)`],
       ["이 조건에서 이용할 대출", LOAN_LABEL[res.loanType]],
     ])}
     ${budgetPair(res)}`;
@@ -179,6 +194,7 @@ function renderDsr(): string {
       <p class="answer-sub">적용금리 ${d.rate.toFixed(2)}% 기준 · 월 상환 ${fmtWonExact(d.tot)}</p>
       ${rows([
         ["가산금리 없이 본 DSR", pct(plain.ratio)],
+        ["계산에 쓴 상환기간", `${termYears(q.years, q.metroOrReg, R)}년${termYears(q.years, q.metroOrReg, R) < q.years ? " (수도권·규제지역 최장)" : ""}`],
         ["DSR 40%까지 빌릴 수 있는 주담대", fmt(d.maxLoan)],
         ["가산금리 없이 본 최대 주담대", fmt(plain.maxLoan)],
       ])}

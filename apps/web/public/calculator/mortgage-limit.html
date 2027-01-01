@@ -110,6 +110,7 @@
       <label>부부합산 세전 연소득 (만원) <input type="text" inputmode="numeric" name="gross" value="0" data-money><small>원천징수영수증 기준</small></label>
       <label>부부합산 월 실수령액 (만원) <input type="text" inputmode="numeric" name="netMonthly" value="0" data-money><small>상환 여력 계산용</small></label>
       <label>월 생활비 (만원) <input type="text" inputmode="numeric" name="living" value="0" data-money></label>
+      <label>생애최초 여부 <select name="firstTime"><option value="Y">Y (생애최초)</option><option value="N" selected>N</option></select><small>생애최초면 규제지역도 LTV 70%예요</small></label>
       <label>사려는 집 매매가 (만원) <input type="text" inputmode="numeric" name="price" value="0" data-money><small>비워 두면 최대 한도만 계산해요</small></label>
       </div>
     </form>
@@ -124,7 +125,9 @@
   <thead><tr><th>구분 (무주택·처분조건부 1주택)</th><th>규제지역</th><th>비규제지역</th></tr></thead>
   <tbody>
     <tr><td>일반 주담대 LTV</td><td>40%</td><td>70%</td></tr>
-    <tr><td>정책대출 LTV</td><td>70%</td><td>70%</td></tr>
+    <tr><td>일반 주담대 LTV (생애최초)</td><td>70%</td><td>70% (지방 80%)</td></tr>
+    <tr><td>디딤돌·신생아특례 LTV</td><td>70%</td><td>70%</td></tr>
+    <tr><td>보금자리론 LTV</td><td>60% (생애최초·연소득 7천만원 이하는 70%)</td><td>70%</td></tr>
   </tbody></table></div>
   <div class="table-scroll"><table>
   <thead><tr><th>주택 가격(시가), 수도권·규제지역</th><th>주담대 최대 한도</th></tr></thead>
@@ -135,13 +138,14 @@
   </tbody></table></div>
   <ul>
     <li>LTV 한도와 집값별 한도 외에 <b>소득으로 갚을 수 있는 금액</b>과 <b>DSR 40%</b>도 함께 넘지 않아야 해요.</li>
-    <li>2주택 이상 보유 세대는 규제지역·수도권에서 추가로 사는 집에 주담대를 받을 수 없어요.</li>
+    <li>2주택 이상 보유 세대와 기존 집을 팔지 않는 1주택자는 규제지역·수도권에서 추가로 사는 집에 주담대를 받을 수 없어요.</li>
+    <li>수도권·규제지역 주담대는 만기가 최장 30년이고, 신용대출은 연소득 이내로 제한돼요.</li>
   </ul>
   </section>
 
   <section class="card article">
     <h2>계산 예시: 같은 집값, 지역에 따라 다른 한도</h2>
-    <p>정책대출 대상이 아닌 세 가구를 이 계산기에 넣어 봤어요. 비규제지역 칸은 수도권 비규제지역 기준이에요. 부대비용은 매매가의 2%로 잡았어요.</p>
+    <p>정책대출 대상이 아니고 생애최초도 아닌 세 가구를 이 계산기에 넣어 봤어요. 비규제지역 칸은 수도권 비규제지역 기준이에요. 부대비용은 매매가의 2%로 잡았어요.</p>
     <div class="table-scroll"><table>
   <thead><tr><th>가구</th><th>조건</th><th>규제지역 대출</th><th>수도권 비규제 대출</th></tr></thead>
   <tbody>
@@ -158,8 +162,8 @@
   <section class="card article">
     <h2>이 계산기는 이렇게 계산해요</h2>
     <ol>
-      <li><b>이용할 대출 고르기</b>: 신생아특례 → 디딤돌 → 보금자리론 → 일반 주담대 순으로 자격을 확인해요. 정책대출 대상이면 LTV 70%를 규제지역에도 적용해요.</li>
-      <li><b>LTV 한도</b>: 일반 주담대는 규제지역 40%, 비규제지역 70%예요. 매매가를 넣으면 매매가 × LTV, 넣지 않으면 종잣돈으로 가능한 최대치를 구해요.</li>
+      <li><b>이용할 대출 고르기</b>: 신생아특례 → 디딤돌 → 보금자리론 → 일반 주담대 순으로 자격을 확인해요. 디딤돌·신생아특례는 규제지역에도 LTV 70%를 적용하고, 보금자리론은 규제지역에서 60%(생애최초·연소득 7,000만원 이하는 70%)를 적용해요.</li>
+      <li><b>LTV 한도</b>: 일반 주담대는 규제지역 40%(생애최초 70%), 비규제지역 70%예요. 매매가를 넣으면 매매가 × LTV, 넣지 않으면 종잣돈으로 가능한 최대치를 구해요.</li>
       <li><b>집값별 한도</b>: 수도권·규제지역은 시가 15억원 이하 6억원, 25억원 이하 4억원, 25억원 초과 2억원을 넘을 수 없어요.</li>
       <li><b>소득으로 갚을 수 있는 금액</b>: 월 실수령액에서 생활비를 뺀 월 상환 여력에 일반 주담대는 120, 정책대출은 150을 곱해요.</li>
       <li><b>필요한 현금</b>: 매매가 − 대출 + 부대비용(매매가의 2%)과 종잣돈을 비교해 부족 금액을 알려 줘요.</li>

@@ -17,7 +17,7 @@ import {
   parseNum,
   pct,
 } from "@naejip/core";
-import type { BudgetInput, RegionKey, Step8 } from "@naejip/core";
+import type { BudgetInput, RegionKey, SoloStatus, Step8 } from "@naejip/core";
 import { ACTIVE_RULESET, attachMoneyInputs } from "./shared.ts";
 
 const EOK = 100_000_000;
@@ -48,6 +48,7 @@ function collectInput(): BudgetInput {
     houses: numOf("houses"),
     firstTime: isY("firstTime"),
     under40: isY("under40"),
+    solo: valued("solo").value as SoloStatus,
     newlywed: isY("newlywed"),
     children: numOf("children"),
     bornAfter23: isY("bornAfter23"),
@@ -85,7 +86,7 @@ function render(): void {
   el("loanEligibility").innerHTML = `
     <div><span class="lbl">이용가능 대출</span> <span class="big">${LOAN_LABEL[res.loanType]}</span>
       ${res.loanType === "newborn" ? " <small>(주택가격 9억 이하)</small>" : ""}
-      ${res.loanType === "didim" ? ` <small>(주택가격 ${res.newlywed || res.children >= 2 ? "6억" : "5억"} 이하)</small>` : ""}
+      ${res.loanType === "didim" ? ` <small>(주택가격 ${fmt(res.priceCap)} 이하)</small>` : ""}
       ${res.loanType === "bogeum" ? " <small>(주택가격 6억 이하)</small>" : ""}
     </div>
     <div class="badges">
@@ -100,11 +101,11 @@ function render(): void {
       <thead><tr><th>대출</th><th style="text-align:left">조건 (${R.name})</th></tr></thead>
       <tbody>
         <tr><td>신생아특례대출</td><td style="text-align:left;white-space:normal">
-          무주택(또는 1주택 대환) · '23.1.1 이후 출생아 가구 · 부부합산 소득 1.3억 이하(맞벌이 한시 완화 시 2억 수준) · 순자산 ${fmt(R.netWorthCap)} 이하 · 주택가격 9억 이하 · 한도 ${fmt(R.newbornLimit)}</td></tr>
+          무주택(또는 1주택 대환) · '23.1.1 이후 출생아 가구 · 소득 외벌이 1.3억 이하, 맞벌이 합산 ${fmt(R.newbornIncomeMax)} 이하(각자 1.3억 이하) · 순자산 ${fmt(R.netWorthCap)} 이하 · 주택가격 9억 이하 · 한도 ${fmt(R.newbornLimit)}</td></tr>
         <tr><td>디딤돌대출</td><td style="text-align:left;white-space:normal">
-          무주택 · 부부합산 소득 6천 이하(생애최초·2자녀 이상 7천, 신혼 8.5천 이하${R.didimSpouseMax ? ` — 신혼 맞벌이는 초과해도 신청인 1인 ${fmt(R.didimSpouseMax)} 이하면 가능` : ""}) · 순자산 ${fmt(R.netWorthCap)} 이하 · 매매가 5억(신혼·2자녀 6억) 이하 · 한도 일반 ${fmt(R.didimLimit.base)} / 생초 ${fmt(R.didimLimit.first)} / 신혼·2자녀 ${fmt(R.didimLimit.multi)}</td></tr>
+          무주택 · 부부합산 소득 6천 이하(생애최초·2자녀 이상 7천, 신혼 8.5천 이하${R.didimSpouseMax ? ` — 신혼 맞벌이는 초과해도 신청인 1인 ${fmt(R.didimSpouseMax)} 이하면 가능` : ""}) · 순자산 ${fmt(R.netWorthCap)} 이하 · 매매가 5억(신혼·2자녀 6억) 이하 · 한도 일반 ${fmt(R.didimLimit.base)} / 생초 ${fmt(R.didimLimit.first)} / 신혼·2자녀 ${fmt(R.didimLimit.multi)}${R.didimSolo ? ` · 미혼 단독세대주는 만 30세 이상, 집값 ${fmt(R.didimSolo.priceMax)}·60㎡ 이하, 한도 ${fmt(R.didimSolo.base)}(생초 ${fmt(R.didimSolo.first)})` : ""} · 1개월 내 전입, 2년 실거주</td></tr>
         <tr><td>기존보금자리론</td><td style="text-align:left;white-space:normal">
-          무주택(또는 처분조건 1주택) · 소득 7천 이하(1자녀 8천, 2자녀 9천, 3자녀 1억, 신혼 8.5천${R.bogeumSpouseMax ? ` — 신혼 맞벌이는 초과해도 부부 중 1인 ${fmt(R.bogeumSpouseMax)} 이하면 가능` : ""}) · 매매가 6억 이하 · 한도 3.6억(3자녀 이상 4억)</td></tr>
+          무주택(또는 처분조건 1주택) · 소득 7천 이하(1자녀 ${fmt(R.bogeum.income1)}, 2자녀 이상 ${fmt(R.bogeum.income2)}, 신혼 8.5천${R.bogeumSpouseMax ? ` — 신혼 맞벌이는 초과해도 부부 중 1인 ${fmt(R.bogeumSpouseMax)} 이하면 가능` : ""}) · 매매가 6억 이하 · 한도 ${fmt(R.bogeum.limit.base)}(3자녀 이상 ${fmt(R.bogeum.limit.multi)}, 생애최초 ${fmt(R.bogeum.limit.first)}) · 규제지역 LTV ${pct(R.bogeum.regLtv, 0)}(생애최초·소득 7천 이하는 70%)</td></tr>
       </tbody>
     </table></div>`;
 
@@ -127,9 +128,9 @@ function render(): void {
     <thead><tr><th>구분</th><th>신생아특례</th><th>디딤돌</th><th>디딤돌+보금자리 추가분</th><th>보금자리론 단독</th><th>일반대출</th></tr></thead>
     <tbody>
       <tr><td>'23.1.1 이후 출생</td><td>${fmt(R.newbornLimit)}</td><td class="muted">-</td><td class="muted">-</td><td class="muted">-</td><td class="muted">한도없음</td></tr>
-      <tr><td>신혼·2자녀 이상</td><td class="muted">-</td><td>${fmt(R.didimLimit.multi)}</td><td>${fmt(Math.max(3.6 * EOK - R.didimLimit.multi, 0))}</td><td>3억 6,000만원 (3자녀↑ 4억)</td><td class="muted">한도없음</td></tr>
-      <tr><td>생애최초</td><td class="muted">-</td><td>${fmt(R.didimLimit.first)}</td><td>${fmt(Math.max(3.6 * EOK - R.didimLimit.first, 0))}</td><td>3억 6,000만원</td><td class="muted">한도없음</td></tr>
-      <tr><td>그 외</td><td class="muted">-</td><td>${fmt(R.didimLimit.base)}</td><td>${fmt(Math.max(3.6 * EOK - R.didimLimit.base, 0))}</td><td>3억 6,000만원</td><td class="muted">한도없음</td></tr>
+      <tr><td>신혼·2자녀 이상</td><td class="muted">-</td><td>${fmt(R.didimLimit.multi)}</td><td>${fmt(Math.max(R.bogeum.limit.base - R.didimLimit.multi, 0))}</td><td>${fmt(R.bogeum.limit.base)} (3자녀↑ 4억)</td><td class="muted">한도없음</td></tr>
+      <tr><td>생애최초</td><td class="muted">-</td><td>${fmt(R.didimLimit.first)}</td><td>${fmt(Math.max(R.bogeum.limit.first - R.didimLimit.first, 0))}</td><td>${fmt(R.bogeum.limit.first)}</td><td class="muted">한도없음</td></tr>
+      <tr><td>그 외</td><td class="muted">-</td><td>${fmt(R.didimLimit.base)}</td><td>${fmt(Math.max(R.bogeum.limit.base - R.didimLimit.base, 0))}</td><td>${fmt(R.bogeum.limit.base)}</td><td class="muted">한도없음</td></tr>
     </tbody>`;
 
   const rowVal = (v: number, em: boolean): string =>
@@ -161,9 +162,13 @@ function render(): void {
     <thead><tr><th>지역</th><th>종잣돈</th><th>LTV 상한</th><th>LTV 기준 대출가능액<br><small>종잣돈÷(1-LTV)-종잣돈</small></th><th>소득·한도·LTV 반영<br>대출가능액 (${LOAN_LABEL[res.loanType]})</th></tr></thead>
     <tbody>${s5row("reg")}${s5row("non")}</tbody>`;
   const multiWarn =
-    res.houses >= 2 ? " 2주택 이상 보유세대는 규제지역·수도권 내 추가 구입 주담대가 금지(LTV 0%)됩니다." : "";
+    res.houses >= 2
+      ? " 2주택 이상 보유세대는 규제지역·수도권 내 추가 구입 주담대가 금지(LTV 0%)됩니다."
+      : res.houses === 1
+        ? " 기존 집을 팔지 않는 1주택자는 규제지역·수도권 내 추가 구입 주담대가 금지(LTV 0%)됩니다. 6개월 안에 파는 조건이면 보유주택수를 0으로 넣으세요."
+        : "";
   el("step5Note").textContent =
-    "현행: 일반 주담대는 규제지역 LTV 40%, 수도권 주담대 최대 6억 한도가 적용됩니다. 정책대출(기금)은 LTV 70%가 유지됩니다. 디딤돌 생애최초 LTV는 본래 80%이나 수도권·규제지역 소재 주택은 70%가 적용되며, 본 계산기는 수도권 전제로 70%를 사용합니다." +
+    "현행: 일반 주담대는 규제지역 LTV 40%(생애최초 70%, 지방 비규제 생애최초 80%), 수도권 주담대 최대 6억 한도가 적용됩니다. 디딤돌·신생아특례는 LTV 70%가 유지되고, 보금자리론은 규제지역에서 60%(생애최초·연소득 7천만원 이하는 70%)입니다. 디딤돌·신생아특례 생애최초 LTV는 본래 80%이나 수도권·규제지역 소재 주택은 70%가 적용되며, 본 계산기는 수도권 전제로 70%를 사용합니다." +
     multiWarn;
 
   // 6단계
@@ -211,6 +216,8 @@ function render(): void {
   const dsrRow = (k: RegionKey): string => {
     const d = res.dsr[k];
     const isPolicyApplied = d.appliedType !== "general";
+    // 보금자리론은 규제지역에서 LTV와 함께 DTI도 10%p 차감 (생애최초·실수요자 제외)
+    const dtiMax = d.appliedType === "bogeum" && k === "reg" && !res.firstTime && res.gross > R.bogeum.exemptIncome ? 0.5 : 0.6;
     return `<tr>
       <td>${REGION_LABEL[k]}</td>
       <td>${fmt(d.loan)}</td><td>${fmtWonExact(d.mPmt)}<br><small>${d.rate.toFixed(2)}%</small></td>
@@ -219,13 +226,11 @@ function render(): void {
       <td class="em">${fmtWonExact(d.tot)}</td>
       <td>${fmt(d.monthlyGross)}</td>
       <td class="center em">${pct(d.ratio)}</td>
-      <td class="${d.price === 0 ? "" : d.pass ? "ok" : "bad"}" style="white-space:normal">${
+      <td class="${d.price === 0 ? "" : (isPolicyApplied ? d.ratio <= dtiMax : d.pass) ? "ok" : "bad"}" style="white-space:normal">${
         d.price === 0
           ? "-"
           : isPolicyApplied
-            ? d.ratio <= 0.6
-              ? "정책대출 DTI 60% 이내"
-              : "정책대출 DTI 60% 초과"
+            ? `정책대출 DTI ${pct(dtiMax, 0)} ${d.ratio <= dtiMax ? "이내" : "초과"}`
             : d.pass
               ? "DSR 40% 이내"
               : "DSR 40% 초과 — 대출이 제한될 수 있어요"
@@ -349,7 +354,7 @@ function fillExample(): void {
 /* ---------- URL 공유 ---------- */
 const SHARE_FIELDS = [
   "seedSelf","seedSpouse","grossSelf","grossSpouse","netSelf","netSpouse","netWorth",
-  "houses","firstTime","under40","newlywed","children","bornAfter23",
+  "houses","firstTime","under40","solo","newlywed","children","bornAfter23",
   "livingCost","loanRate","loanYears","priceReg","priceNon","costRate",
   "dsrRate","dsrYears","creditRate","existingDebt",
 ] as const;
